@@ -2,13 +2,13 @@ import json
 from app.utils.llm import generate_gemini_response
 from app.utils.logger import logger
 
-GRAPH_TYPES = ["bar_chart", "line_chart", "pie_chart", "scatter_plot", "histogram", "area_chart"]
+GRAPH_TYPES = ["bar", "line", "area", "scatter", "pie", "histogram", "table", "kpi"]
 
 async def synthesize_final_response(tasks: list, analysis_results: list, user_query: str) -> dict:
     
     # Prepare inputs for the LLM
-    analysis_str = json.dumps(analysis_results, indent=2)
-    tasks_str = json.dumps(tasks)
+    analysis_str = json.dumps(analysis_results, indent=2, default=str)
+    tasks_str = json.dumps(tasks, default=str)
     
     prompt = f"""
     Role
@@ -24,28 +24,41 @@ async def synthesize_final_response(tasks: list, analysis_results: list, user_qu
     Requested Tasks: {tasks_str}
     Analysis Results:
     {analysis_str}
-    Available Graph Types: {", ".join(GRAPH_TYPES)}
+    Available Chart Types: {", ".join(GRAPH_TYPES)}
     
     Responsibilities
     1. Directly answer the user's question.
     2. Interpret analytical insights clearly.
     3. Provide concise business explanations.
-    4. Recommend meaningful visualizations when appropriate.
+    4. Recommend meaningful charts (bar, line, etc.) when appropriate.
+    5. ALWAYS include a 'table' visualization recommendation for every queried dataset to display the extracted SQL data.
     
     Visualization Rules
-    Recommend graphs based on data structure.
+    Recommend charts based on data structure.
     
-    Category comparison → bar_chart
-    Time trend → line_chart
+    Category comparison → bar
+    Time trend → line, area
     Distribution → histogram
-    Relationship → scatter_plot
+    Relationship → scatter
+    Proportional/Part-To-Whole → pie
+    Raw Data Display → table
+    Single Key Metric → kpi
     
-    Only recommend visualizations that add analytical value.
+    Only recommend visualizations that add analytical value. You must specify the data keys.
+    For 'bar', 'line', 'area', 'scatter': provide 'xKey' and 'yKey'.
+    For 'pie': provide 'xKey' (name of category) and 'yKey' (value of category).
+    For 'histogram': provide 'xKey'.
+    For 'kpi': provide 'nameKey' (title) and 'value' (the metric itself).
+    For 'table': omit keys.
     
     Error Handling
     If datasets were empty or analysis failed:
     • Clearly state that data was insufficient
     • Provide partial explanation if possible
+    
+    Consistency Verification (CRITICAL)
+    • Your text summary MUST match the numbers in the recommended charts and tables.
+    • Double-check categories and total values before generating the final_answer.
     
     Output Schema
     
@@ -56,8 +69,25 @@ async def synthesize_final_response(tasks: list, analysis_results: list, user_qu
       "visualization_recommendations": [
         {{
           "query_id": "query_1",
-          "graph_type": "bar_chart",
-          "reason": "appropriate for comparing category values"
+          "chartType": "bar",
+          "title": "Total Sales by Category",
+          "reason": "appropriate for comparing category values",
+          "xKey": "category_name",
+          "yKey": "total_sales"
+        }},
+        {{
+          "query_id": "query_2",
+          "chartType": "kpi",
+          "title": "Overall Revenue Target",
+          "reason": "Highlight overall metric",
+          "nameKey": "Total Revenue",
+          "value": "$15,000"
+        }},
+        {{
+          "query_id": "query_3",
+          "chartType": "table",
+          "title": "Detailed Sales Records",
+          "reason": "Show raw detailed records"
         }}
       ]
     }}

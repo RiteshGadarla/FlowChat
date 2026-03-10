@@ -15,7 +15,7 @@ async def extract_chunk_insights(data: list, query_id: str) -> dict:
     
     Input
     query results datasets:
-    {json.dumps(data, indent=2)}
+    {json.dumps(data, indent=2, default=str)}
     
     Insight Generation Rules
     Insights must be based only on observed data values.
@@ -73,7 +73,7 @@ async def merge_insights(chunk_results: list, query_id: str) -> dict:
     
     Input
     Chunk Analysis Summaries:
-    {json.dumps(chunk_results, indent=2)}
+    {json.dumps(chunk_results, indent=2, default=str)}
     
     Instructions:
     Combine the partial summaries and insights into one definitive analysis summary and list of distinct insights.

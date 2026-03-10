@@ -88,6 +88,7 @@ export function ChatProvider({ children }) {
       const assistantMsg = {
         role: 'assistant',
         content: res.data.response || 'No response received.',
+        charts: res.data.charts || [],
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
 

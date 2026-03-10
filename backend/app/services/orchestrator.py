@@ -81,11 +81,23 @@ async def run_conversational_bi_pipeline(user_query: str, database_name: str) ->
         user_query=user_query
     )
     
+    # Inject data into visualization recommendations
+    vis_recs = summary_response.get("visualization_recommendations", [])
+    if vis_recs:
+        query_map = {res["query_id"]: res for res in query_results}
+        for rec in vis_recs:
+            q_id = rec.get("query_id")
+            if q_id and q_id in query_map:
+                res = query_map[q_id]
+                # Extract data, query_agent returns 'result_data'
+                data_payload = res.get("result_data") or res.get("result_data_aggregated") or res.get("result_data_raw") or []
+                rec["data"] = data_payload
+    
     # Save ResponseModel to DB
     await insert_document("responses", {
         "request_id": request_id, 
         "final_answer": summary_response.get("final_answer"),
-        "visualization_recommendations": summary_response.get("visualization_recommendations", []),
+        "visualization_recommendations": vis_recs,
         "created_at": datetime.datetime.utcnow()
     })
 
