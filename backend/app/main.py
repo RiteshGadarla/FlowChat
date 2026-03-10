@@ -5,11 +5,12 @@ from app.routers import example, query_router
 from app.routers.auth_router import router as auth_router
 from app.routers.chat_router import router as chat_router
 from app.utils.logger import logger
-
+from app.services.prophet_service import prophet_service
 
 @contextlib.asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info("Initializing FlowChat Conversational BI Backend...")
+    prophet_service.activate()
     yield
     logger.info("Shutting down FlowChat Conversational BI Backend...")
 

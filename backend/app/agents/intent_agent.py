@@ -3,7 +3,12 @@ from app.utils.llm import generate_gemini_response
 from app.schemas.intent_schema import IntentSchema
 from app.utils.logger import logger
 
-async def process_intent(user_query: str, database_name: str) -> dict:
+async def process_intent(user_query: str, database_name: str, recent_history: list = None) -> dict:
+    history_context = ""
+    if recent_history:
+        history_str = "\n".join([f"{msg['role']}: {msg['content']}" for msg in recent_history])
+        history_context = f"\n    Recent Chat History:\n    {history_str}\n"
+
     prompt = f"""
     Role
     You are the Intent Planning Agent for a Conversational Business Intelligence system.
@@ -12,19 +17,23 @@ async def process_intent(user_query: str, database_name: str) -> dict:
     • whether database access is required
     • what datasets must be retrieved
     • what analytical tasks must be performed
+    • whether the query requires previous conversation context to be understood
+    • whether the query is just a follow-up asking to reuse or reformat the previously generated results
     
     You are NOT responsible for generating SQL.
     
     Input
     User Query: "{user_query}"
-    Database Name: "{database_name}"
+    Database Name: "{database_name}"{history_context}
     
     Reasoning Process
     1. Carefully interpret the user’s analytical intent.
-    2. Determine if answering the question requires querying the database.
-    3. If database access is required, identify the minimum number of logical datasets required.
-    4. Each dataset must represent a distinct information requirement.
-    5. Identify analytical tasks needed after data retrieval.
+    2. Determine if the query is a follow-up to previous messages (e.g. using pronouns like "that", "it", or asking for "another chart"). If yes, set "needs_context": true.
+    3. Determine if the query can be answered simply by reusing the previous data results without running new database queries (e.g. "format it as a pie chart", "what is the average of that?", "tell me more about this"). If yes, set "use_previous_results": true and "query_required": false.
+    4. If the user explicitly asks to "regenerate", "recompute", or asks a new independent question, set "query_required": true and "use_previous_results": false.
+    5. If database access is required, identify the minimum number of logical datasets required.
+    6. Each dataset must represent a distinct information requirement.
+    7. Identify analytical tasks needed after data retrieval.
     
     Examples of analytical tasks
     aggregation, trend_analysis, comparison, ranking, correlation_analysis, anomaly_detection, distribution_analysis
@@ -39,11 +48,16 @@ async def process_intent(user_query: str, database_name: str) -> dict:
     Error Awareness
     If the user request is unclear or impossible to answer with available database context:
     Set "query_required": false and explain in "reason".
+
+    Future Prediction
+    If the user specifically asks for future predictions or forecasting, set "future_prediction.requested" to true and let the agent recommend a timeframe in "periods" and "time_unit" if asked, or use an appropriate default (e.g. 30 days, 12 months) if the timeframe isn't directly specified by the user. If they do not ask for future prediction, set "future_prediction.requested" to false.
     
     Output Schema
     {{
       "database": "{database_name}",
       "query_required": true,
+      "needs_context": false,
+      "use_previous_results": false,
       "query_requests": [
         {{
           "id": "query_1",
@@ -55,16 +69,24 @@ async def process_intent(user_query: str, database_name: str) -> dict:
         "aggregation",
         "comparison"
       ],
-      "reason": null
+      "reason": null,
+      "future_prediction": {{
+        "requested": true,
+        "periods": 30,
+        "time_unit": "days"
+      }}
     }}
     
     If no database query is required
     {{
       "database": "{database_name}",
       "query_required": false,
+      "needs_context": false,
+      "use_previous_results": false,
       "query_requests": [],
       "tasks": [],
-      "reason": "explanation why database access is not required"
+      "reason": "explanation why database access is not required",
+      "future_prediction": null
     }}
     """
     

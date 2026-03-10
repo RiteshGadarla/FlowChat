@@ -11,6 +11,7 @@ class MessagePayload(BaseModel):
 class ChatQueryRequest(BaseModel):
     dataset: str
     query: str
+    chat_id: Optional[str] = None
 
 
 class SaveChatRequest(BaseModel):

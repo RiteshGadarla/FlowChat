@@ -4,6 +4,7 @@ import AreaChartViz from "./charts/AreaChartViz";
 import ScatterViz from "./charts/ScatterViz";
 import PieChartViz from "./charts/PieChartViz";
 import HistogramViz from "./charts/HistogramViz";
+import ForecastChartViz from "./charts/ForecastChartViz";
 import DataTable from "./DataTable";
 import KpiCard from "./KpiCard";
 
@@ -32,8 +33,8 @@ export default function ChartRenderer({ config, chartId }) {
       case "area":
         return <AreaChartViz data={data} xKey={xKey} yKey={yKey} />;
 
-      case "scatter":
-        return <ScatterViz data={data} xKey={xKey} yKey={yKey} />;
+    case "scatter":
+      return <ScatterViz data={data} xKey={xKey} yKey={yKey}/>
 
       case "pie":
         return <PieChartViz data={data} nameKey={xKey} valueKey={yKey} />;
@@ -51,6 +52,13 @@ export default function ChartRenderer({ config, chartId }) {
         return <div style={{ color: "#e4e4e7" }}>Unsupported chart</div>;
     }
   };
+    case "forecast":
+      return <ForecastChartViz data={data} xKey={xKey} yKey={yKey}/>
+
+    default:
+      return <div style={{ color: "#e4e4e7" }}>Unsupported chart</div>;
+  }
+}
 
   return (
     <div
