@@ -24,7 +24,7 @@ def _get_user_id(authorization: Optional[str]) -> str:
 async def query_chat(payload: ChatQueryRequest, authorization: Optional[str] = Header(None)):
     user_id = _get_user_id(authorization)
     try:
-        response = await run_conversational_bi_pipeline(payload.query, payload.dataset)
+        response = await run_conversational_bi_pipeline(payload.query, payload.dataset, payload.chat_id)
         return {"response": response.get("final_answer", ""), "charts": response.get("visualization_recommendations", [])}
     except Exception as e:
         logger.error(f"Error in /chat/query: {e}")

@@ -8,12 +8,14 @@ class QueryRequestDesc(BaseModel):
 
 class FuturePredictionSchema(BaseModel):
     requested: bool
-    periods: int = 30
-    time_unit: str = "days"
+    periods: Optional[int] = 30
+    time_unit: Optional[str] = "days"
 
 class IntentSchema(BaseModel):
     database: Optional[str] = None
     query_required: bool
+    needs_context: bool = False
+    use_previous_results: bool = False
     query_requests: List[QueryRequestDesc] = []
     tasks: List[str] = []
     reason: Optional[str] = None

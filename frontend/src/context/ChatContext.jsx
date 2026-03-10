@@ -83,6 +83,7 @@ export function ChatProvider({ children }) {
       const res = await api.post('/chat/query', {
         dataset: selectedDataset,
         query,
+        chat_id: chat.id,
       });
 
       const assistantMsg = {

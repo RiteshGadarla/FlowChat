@@ -4,6 +4,7 @@ import AreaChartViz from "./charts/AreaChartViz";
 import ScatterViz from "./charts/ScatterViz";
 import PieChartViz from "./charts/PieChartViz";
 import HistogramViz from "./charts/HistogramViz";
+import ForecastChartViz from "./charts/ForecastChartViz";
 import DataTable from "./DataTable";
 import KpiCard from "./KpiCard";
 
@@ -46,6 +47,9 @@ export default function ChartRenderer({ config }) {
 
     case "kpi":
       return <KpiCard title={nameKey} value={value}/>
+
+    case "forecast":
+      return <ForecastChartViz data={data} xKey={xKey} yKey={yKey}/>
 
     default:
       return <div style={{ color: "#e4e4e7" }}>Unsupported chart</div>;

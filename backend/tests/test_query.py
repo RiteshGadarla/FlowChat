@@ -164,7 +164,63 @@ def run_non_time_series_prediction_test():
     except Exception as e:
         print(f"\n❌ request failed: {e}")
 
+def run_memory_test():
+    """Tests the Conversational BI API memory persistence and follow-up capability."""
+    import uuid
+    chat_id = str(uuid.uuid4())
+    
+    print("\n" + "="*80)
+    print("🧠 Conversational BI - Memory & Context Test")
+    print("="*80)
+    
+    # Message 1
+    payload1 = {
+        "user_query": "What is the total revenue for all categories in the last 30 days?",
+        "database_name": "amazon_analytics",
+        "chat_id": chat_id
+    }
+    
+    print(f"[{chat_id}] Sending Message 1: '{payload1['user_query']}'")
+    start_time = time.time()
+    try:
+        response1 = requests.post(API_URL, json=payload1, timeout=600)
+        response1.raise_for_status()
+        data1 = response1.json()
+        print(f"✅ Message 1 completed in {time.time() - start_time:.2f} seconds.")
+        print(f"Response: {data1.get('final_answer')}\n")
+    except Exception as e:
+        print(f"❌ Message 1 failed: {e}")
+        return
+
+    # Message 2 - Follow-up
+    payload2 = {
+        "user_query": "Can you format that as a bar chart?",
+        "database_name": "amazon_analytics",
+        "chat_id": chat_id
+    }
+    
+    print(f"[{chat_id}] Sending Message 2 (Follow-up): '{payload2['user_query']}'")
+    start_time = time.time()
+    try:
+        response2 = requests.post(API_URL, json=payload2, timeout=600)
+        response2.raise_for_status()
+        data2 = response2.json()
+        print(f"✅ Message 2 (Follow up) completed in {time.time() - start_time:.2f} seconds.")
+        print(f"Response: {data2.get('final_answer')}")
+        
+        recs = data2.get("visualization_recommendations", [])
+        if recs:
+            for rec in recs:
+                print(f"   => Graph Recommendation: {rec.get('chartType', 'Unknown')}")
+                print(f"      xKey: {rec.get('xKey', 'MISSING')}, yKey: {rec.get('yKey', 'MISSING')}")
+        else:
+            print("   ❌ No visualizations recommended.")
+            
+    except Exception as e:
+        print(f"❌ Message 2 failed: {e}")
+
 if __name__ == "__main__":
     # run_complex_test()
-    run_prophet_test()
+    # run_prophet_test()
+    run_memory_test()
     # run_non_time_series_prediction_test()
