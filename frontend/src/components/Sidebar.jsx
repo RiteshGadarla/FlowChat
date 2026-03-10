@@ -27,6 +27,8 @@ export default function Sidebar() {
     display: 'flex',
     flexDirection: 'column',
     overflow: 'hidden',
+    position: 'relative',
+    zIndex: 99998,
   };
 
   return (
@@ -72,10 +74,10 @@ export default function Sidebar() {
             alignItems: 'center',
             gap: '10px',
             padding: '9px 12px',
-            background: 'transparent',
-            border: '1px solid #1f1f1f',
+            background: '#27272a',
+            border: '1px solid #3f3f46',
             borderRadius: '8px',
-            color: '#71717a',
+            color: '#fff',
             cursor: 'pointer',
             fontSize: '0.875rem',
             transition: 'all 0.15s',
@@ -83,12 +85,10 @@ export default function Sidebar() {
             textAlign: 'left',
           }}
           onMouseOver={(e) => {
-            e.currentTarget.style.background = '#111';
-            e.currentTarget.style.color = '#a1a1aa';
+            e.currentTarget.style.background = '#3f3f46';
           }}
           onMouseOut={(e) => {
-            e.currentTarget.style.background = 'transparent';
-            e.currentTarget.style.color = '#71717a';
+            e.currentTarget.style.background = '#27272a';
           }}
         >
           <Database size={16} />

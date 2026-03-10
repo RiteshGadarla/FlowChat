@@ -35,7 +35,7 @@ export default function MessageBubble({ message, messageIndex }) {
       {/* Bubble */}
       <div
         style={{
-          maxWidth: '72%',
+          maxWidth: isUser ? '72%' : '100%',
           padding: '12px 16px',
           borderRadius: isUser ? '16px 16px 4px 16px' : '16px 16px 16px 4px',
           background: isUser ? '#1c1c1c' : '#0f0f0f',

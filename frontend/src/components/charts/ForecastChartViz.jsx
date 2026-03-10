@@ -41,7 +41,7 @@ export default function ForecastChartViz({ data, xKey, yKey }) {
         <CartesianGrid strokeDasharray="3 3" stroke="#333" />
         <XAxis
           dataKey={xKey}
-          interval={0}
+          minTickGap={15}
           height={layout.xAxisHeight}
           angle={layout.rotateLabels ? -45 : 0}
           textAnchor={layout.rotateLabels ? "end" : "middle"}

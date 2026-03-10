@@ -163,14 +163,14 @@ export default function BarChartViz({ data, xKey, yKey }) {
               dataKey={xKey}
               width={layout.yAxisWidth}
               tick={<WrappedYAxisTick />}
-              interval={0}
+              minTickGap={15}
             />
           </>
         ) : (
           <>
             <XAxis
               dataKey={xKey}
-              interval={0}
+              minTickGap={15}
               height={layout.xAxisHeight}
               tick={<WrappedXAxisTick angle={layout.rotateLabels ? -45 : 0} />}
             />

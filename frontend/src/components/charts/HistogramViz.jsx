@@ -66,7 +66,7 @@ export default function HistogramViz({ data, xKey }) {
 
         <XAxis
           dataKey="value"
-          interval={0}
+          minTickGap={15}
           height={xAxisHeight}
           tick={<WrappedXAxisTick angle={rotateLabels ? -45 : 0} />}
         />

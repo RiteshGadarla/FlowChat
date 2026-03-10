@@ -45,7 +45,7 @@ export default function AreaChartViz({ data, xKey, yKey }) {
 
         <XAxis
           dataKey={xKey}
-          interval={0}
+          minTickGap={15}
           height={layout.xAxisHeight}
           tick={<WrappedXAxisTick angle={layout.rotateLabels ? -45 : 0} />}
         />
