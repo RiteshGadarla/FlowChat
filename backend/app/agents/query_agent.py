@@ -34,6 +34,10 @@ async def process_queries(query_requests: list, database_name: str) -> list:
     3. Use aggregations where required.
     4. Complex SQL is allowed if needed to retrieve correct data.
     5. Prefer retrieving complete datasets needed for analysis.
+    6. ALWAYS include an ORDER BY clause to return results in a meaningful sorted order.
+       - Prefer ordering by a date/time column first (ascending).
+       - If no date/time column is present, order by the primary numeric measure (descending) or by the text label/category (ascending).
+       - Never omit ORDER BY.
     
     Allowed SQL Constructs
     JOIN, GROUP BY, HAVING, CTE, SUBQUERIES, WINDOW FUNCTIONS

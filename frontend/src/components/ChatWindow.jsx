@@ -55,7 +55,7 @@ export default function ChatWindow() {
       ) : (
         <>
           {messages.map((msg, i) => (
-            <MessageBubble key={i} message={msg} />
+            <MessageBubble key={i} message={msg} messageIndex={i} />
           ))}
           {isLoading && <TypingIndicator />}
           <div ref={bottomRef} />

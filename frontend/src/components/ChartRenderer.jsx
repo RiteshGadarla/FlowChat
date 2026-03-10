@@ -7,7 +7,7 @@ import HistogramViz from "./charts/HistogramViz";
 import DataTable from "./DataTable";
 import KpiCard from "./KpiCard";
 
-export default function ChartRenderer({ config }) {
+export default function ChartRenderer({ config, chartId }) {
 
   const {
     chartType,
@@ -18,42 +18,45 @@ export default function ChartRenderer({ config }) {
     value,
     title
   } = config;
-  
+
   const renderChart = () => {
 
-  switch(chartType){
+    switch (chartType) {
 
-    case "bar":
-      return <BarChartViz data={data} xKey={xKey} yKey={yKey}/>
+      case "bar":
+        return <BarChartViz data={data} xKey={xKey} yKey={yKey} />;
 
-    case "line":
-      return <LineChartViz data={data} xKey={xKey} yKey={yKey}/>
+      case "line":
+        return <LineChartViz data={data} xKey={xKey} yKey={yKey} />;
 
-    case "area":
-      return <AreaChartViz data={data} xKey={xKey} yKey={yKey}/>
+      case "area":
+        return <AreaChartViz data={data} xKey={xKey} yKey={yKey} />;
 
-    case "scatter":
-      return <ScatterViz data={data} xKey={xKey} yKey={yKey}/>
+      case "scatter":
+        return <ScatterViz data={data} xKey={xKey} yKey={yKey} />;
 
-    case "pie":
-      return <PieChartViz data={data} nameKey={xKey} valueKey={yKey}/>
+      case "pie":
+        return <PieChartViz data={data} nameKey={xKey} valueKey={yKey} />;
 
-    case "histogram":
-      return <HistogramViz data={data} xKey={xKey}/>
+      case "histogram":
+        return <HistogramViz data={data} xKey={xKey} />;
 
-    case "table":
-      return <DataTable data={data}/>
+      case "table":
+        return <DataTable data={data} />;
 
-    case "kpi":
-      return <KpiCard title={nameKey} value={value}/>
+      case "kpi":
+        return <KpiCard title={nameKey} value={value} />;
 
-    default:
-      return <div style={{ color: "#e4e4e7" }}>Unsupported chart</div>;
-  }
-}
+      default:
+        return <div style={{ color: "#e4e4e7" }}>Unsupported chart</div>;
+    }
+  };
 
   return (
-    <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
+    <div
+      data-chart-id={chartId}
+      style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}
+    >
       {title && <h3 style={{ fontSize: '1.05rem', fontWeight: 600, color: '#e4e4e7', margin: 0, textTransform: 'capitalize' }}>{title}</h3>}
       {renderChart()}
     </div>

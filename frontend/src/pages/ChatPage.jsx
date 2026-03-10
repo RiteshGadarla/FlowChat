@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useChat } from '../context/ChatContext';
@@ -6,12 +6,13 @@ import Sidebar from '../components/Sidebar';
 import ChatWindow from '../components/ChatWindow';
 import ChatInput from '../components/ChatInput';
 import { exportChatToPDF } from '../utils/pdfExport';
-import { FileDown } from 'lucide-react';
+import { FileDown, Loader2 } from 'lucide-react';
 
 export default function ChatPage() {
   const { isAuthenticated, loading } = useAuth();
   const { currentChat, createChat, sendMessage } = useChat();
   const navigate = useNavigate();
+  const [exporting, setExporting] = useState(false);
 
   // Redirect if unauthenticated
   useEffect(() => {
@@ -30,12 +31,20 @@ export default function ChatPage() {
     await sendMessage(query, chat);
   }
 
-  function handleExportPDF() {
+  async function handleExportPDF() {
     if (!currentChat || currentChat.messages.length === 0) {
       alert('No messages to export.');
       return;
     }
-    exportChatToPDF(currentChat.title, currentChat.messages);
+    setExporting(true);
+    try {
+      await exportChatToPDF(currentChat.title, currentChat.messages);
+    } catch (err) {
+      console.error('PDF export failed:', err);
+      alert('Failed to generate PDF. Please try again.');
+    } finally {
+      setExporting(false);
+    }
   }
 
   if (loading) {
@@ -82,6 +91,7 @@ export default function ChatPage() {
 
           <button
             onClick={handleExportPDF}
+            disabled={exporting}
             title="Save conversation as PDF"
             style={{
               display: 'flex',
@@ -91,22 +101,39 @@ export default function ChatPage() {
               background: 'transparent',
               border: '1px solid #2a2a2a',
               borderRadius: '8px',
-              color: '#71717a',
-              cursor: 'pointer',
+              color: exporting ? '#52525b' : '#71717a',
+              cursor: exporting ? 'not-allowed' : 'pointer',
               fontSize: '0.8rem',
               transition: 'all 0.15s',
+              opacity: exporting ? 0.65 : 1,
             }}
             onMouseOver={(e) => {
-              e.currentTarget.style.borderColor = '#3f3f46';
-              e.currentTarget.style.color = '#a1a1aa';
+              if (!exporting) {
+                e.currentTarget.style.borderColor = '#3f3f46';
+                e.currentTarget.style.color = '#a1a1aa';
+              }
             }}
             onMouseOut={(e) => {
               e.currentTarget.style.borderColor = '#2a2a2a';
-              e.currentTarget.style.color = '#71717a';
+              e.currentTarget.style.color = exporting ? '#52525b' : '#71717a';
             }}
           >
-            <FileDown size={14} />
-            Save as PDF
+            {exporting ? (
+              <>
+                <Loader2
+                  size={14}
+                  style={{
+                    animation: 'spin 1s linear infinite',
+                  }}
+                />
+                Generating…
+              </>
+            ) : (
+              <>
+                <FileDown size={14} />
+                Save as PDF
+              </>
+            )}
           </button>
         </div>
 
@@ -116,6 +143,13 @@ export default function ChatPage() {
         {/* Input */}
         <ChatInput onSend={handleSend} />
       </div>
+
+      <style>{`
+        @keyframes spin {
+          from { transform: rotate(0deg); }
+          to   { transform: rotate(360deg); }
+        }
+      `}</style>
     </div>
   );
 }

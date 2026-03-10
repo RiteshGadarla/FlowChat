@@ -29,10 +29,10 @@ const WrappedXAxisTick = ({ x, y, payload, angle }) => {
 
 // ── Calendar lookup tables ────────────────────────────────────────────────────
 const MONTH_ORDER = [
-  "jan","feb","mar","apr","may","jun",
-  "jul","aug","sep","oct","nov","dec"
+  "jan", "feb", "mar", "apr", "may", "jun",
+  "jul", "aug", "sep", "oct", "nov", "dec"
 ];
-const DAY_ORDER = ["sun","mon","tue","wed","thu","fri","sat"];
+const DAY_ORDER = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
 function calendarIndex(raw) {
   const s = String(raw ?? "").toLowerCase().trim().slice(0, 3);
@@ -241,8 +241,8 @@ export default function LineChartViz({ data, xKey, yKey }) {
                 isolated
                   ? { r: 5, fill: "#10b981", stroke: "#fff", strokeWidth: 1.5 }
                   : processed.length < 60
-                  ? { r: 3, fill: "#10b981" }
-                  : false
+                    ? { r: 3, fill: "#10b981" }
+                    : false
               }
               activeDot={{ r: 6 }}
               isAnimationActive={false}

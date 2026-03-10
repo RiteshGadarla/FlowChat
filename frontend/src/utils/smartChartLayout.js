@@ -51,9 +51,9 @@ export function smartChartLayout(data, xKey, yKey) {
   const formatNumber = (value) => {
     const abs = Math.abs(Number(value));
     if (abs >= 1_000_000_000_000) return (value / 1_000_000_000_000).toFixed(1) + "T";
-    if (abs >= 1_000_000_000)     return (value / 1_000_000_000).toFixed(1) + "B";
-    if (abs >= 1_000_000)         return (value / 1_000_000).toFixed(1) + "M";
-    if (abs >= 1_000)             return (value / 1_000).toFixed(1) + "K";
+    if (abs >= 1_000_000_000) return (value / 1_000_000_000).toFixed(1) + "B";
+    if (abs >= 1_000_000) return (value / 1_000_000).toFixed(1) + "M";
+    if (abs >= 1_000) return (value / 1_000).toFixed(1) + "K";
     return Number.isInteger(value) ? value : Number(value).toFixed(2);
   };
 

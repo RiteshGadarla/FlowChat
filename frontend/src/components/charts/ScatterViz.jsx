@@ -51,10 +51,10 @@ export default function ScatterViz({ data, xKey, yKey }) {
 
         <Tooltip contentStyle={{ backgroundColor: '#18181b', borderColor: '#27272a', color: '#e4e4e7' }} cursor={{ strokeDasharray: "3 3", stroke: "#555" }} />
 
-        <Legend 
-            verticalAlign="top" 
-            height={36} 
-            wrapperStyle={{ color: '#e4e4e7', paddingBottom: '10px' }} 
+        <Legend
+          verticalAlign="top"
+          height={36}
+          wrapperStyle={{ color: '#e4e4e7', paddingBottom: '10px' }}
         />
 
         <Scatter data={data} fill="#6366f1" />

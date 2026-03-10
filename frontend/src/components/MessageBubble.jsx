@@ -1,6 +1,6 @@
 import ChartRenderer from './ChartRenderer';
 
-export default function MessageBubble({ message }) {
+export default function MessageBubble({ message, messageIndex }) {
   const isUser = message.role === 'user';
 
   return (
@@ -46,15 +46,18 @@ export default function MessageBubble({ message }) {
         }}
       >
         <div style={{ marginBottom: message.charts && message.charts.length > 0 ? '16px' : '0' }}>
-            {message.content}
+          {message.content}
         </div>
-        
+
         {/* Render charts if any */}
         {message.charts && message.charts.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', marginTop: '16px' }}>
             {message.charts.map((chartConfig, i) => (
               <div key={`chart-${i}`} style={{ width: '100%' }}>
-                <ChartRenderer config={chartConfig} />
+                <ChartRenderer
+                  config={chartConfig}
+                  chartId={`chart-${messageIndex}-${i}`}
+                />
               </div>
             ))}
           </div>
