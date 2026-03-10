@@ -30,12 +30,15 @@ async def execute_async_query(query: str, database_name: str, *args):
         logger.info(f"SQL execution time for '{query[:50]}...': {end_time - start_time:.4f} seconds")
         
         import decimal
+        import datetime
         output = []
         for record in results:
             d = dict(record)
             for k, v in d.items():
                 if isinstance(v, decimal.Decimal):
                     d[k] = float(v)
+                elif isinstance(v, (datetime.date, datetime.datetime)):
+                    d[k] = v.isoformat()
             output.append(d)
         return output
         

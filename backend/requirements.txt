@@ -12,3 +12,5 @@ faker
 python-jose[cryptography]
 passlib[bcrypt]
 bcrypt
+prophet
+pandas

@@ -6,6 +6,7 @@ from app.agents.data_analyst_agent import process_analyses
 from app.agents.summary_agent import synthesize_final_response
 from app.utils.mongo import insert_document
 from app.utils.logger import logger
+from app.services.prophet_service import prophet_service
 
 async def run_conversational_bi_pipeline(user_query: str, database_name: str) -> dict:
     # Generate unique request ID
@@ -73,6 +74,29 @@ async def run_conversational_bi_pipeline(user_query: str, database_name: str) ->
             "insights": analysis["insights"]
         })
 
+    # 3.5 Prophet Prediction
+    future_pred_config = intent_output.get("future_prediction") or {}
+    if future_pred_config.get("requested"):
+        periods = future_pred_config.get("periods", 30)
+        time_unit = future_pred_config.get("time_unit", "days")
+        logger.info(f"[{request_id}] Running Prophet prediction for {periods} {time_unit}...")
+        
+        query_map = {res["query_id"]: res for res in query_results}
+        
+        for analysis in analysis_results:
+            q_id = analysis["query_id"]
+            if q_id in query_map:
+                res = query_map[q_id]
+                data_payload = res.get("result_data") or res.get("result_data_aggregated") or res.get("result_data_raw") or []
+                if data_payload:
+                    preds = prophet_service.run_prediction(data_payload, periods, time_unit)
+                    if preds:
+                        # Add predictions to analysis for summary agent context
+                        analysis["future_predictions"] = preds
+                        
+                        # Store in query_map so visualization can use it
+                        res["result_data_with_predictions"] = data_payload + preds
+
     # 4. Summary Agent
     logger.info(f"[{request_id}] Triggering Summary Agent to synthesize final overview...")
     summary_response = await synthesize_final_response(
@@ -89,8 +113,8 @@ async def run_conversational_bi_pipeline(user_query: str, database_name: str) ->
             q_id = rec.get("query_id")
             if q_id and q_id in query_map:
                 res = query_map[q_id]
-                # Extract data, query_agent returns 'result_data'
-                data_payload = res.get("result_data") or res.get("result_data_aggregated") or res.get("result_data_raw") or []
+                # Extract data, prioritizing combined predicted data if available
+                data_payload = res.get("result_data_with_predictions") or res.get("result_data") or res.get("result_data_aggregated") or res.get("result_data_raw") or []
                 rec["data"] = data_payload
     
     # Save ResponseModel to DB

@@ -39,6 +39,9 @@ async def process_intent(user_query: str, database_name: str) -> dict:
     Error Awareness
     If the user request is unclear or impossible to answer with available database context:
     Set "query_required": false and explain in "reason".
+
+    Future Prediction
+    If the user specifically asks for future predictions or forecasting, set "future_prediction.requested" to true and let the agent recommend a timeframe in "periods" and "time_unit" if asked, or use an appropriate default (e.g. 30 days, 12 months) if the timeframe isn't directly specified by the user. If they do not ask for future prediction, set "future_prediction.requested" to false.
     
     Output Schema
     {{
@@ -55,7 +58,12 @@ async def process_intent(user_query: str, database_name: str) -> dict:
         "aggregation",
         "comparison"
       ],
-      "reason": null
+      "reason": null,
+      "future_prediction": {{
+        "requested": true,
+        "periods": 30,
+        "time_unit": "days"
+      }}
     }}
     
     If no database query is required
@@ -64,7 +72,8 @@ async def process_intent(user_query: str, database_name: str) -> dict:
       "query_required": false,
       "query_requests": [],
       "tasks": [],
-      "reason": "explanation why database access is not required"
+      "reason": "explanation why database access is not required",
+      "future_prediction": null
     }}
     """
     
