@@ -3,10 +3,16 @@
   "version": "1.0.0",
   "description": "FlowChat Root Runner",
   "scripts": {
-    "seed": "cd backend && .venv/bin/python seed_test_user.py",
+    "seed:ubuntu": "bash -c 'cd backend && source .venv/bin/activate && python seed_test_user.py'",
+    "seed:windows": "cmd /c \"cd backend && .venv\\Scripts\\activate && python seed_test_user.py\"",
+
     "dev:frontend": "cd frontend && npm run dev",
-    "dev:backend": "cd backend && .venv/bin/python run.py",
-    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\""
+
+    "dev:backend:ubuntu": "bash -c 'cd backend && source .venv/bin/activate && python run.py'",
+    "dev:backend:windows": "cmd /c \"cd backend && .venv\\Scripts\\activate && python run.py\"",
+    
+    "dev": "concurrently \"npm run dev:backend:windows\" \"npm run dev:frontend\"",
+    "dev2": "concurrently \"npm run dev:backend:ubuntu\" \"npm run dev:frontend\""
   },
   "devDependencies": {
     "concurrently": "^8.2.2"
