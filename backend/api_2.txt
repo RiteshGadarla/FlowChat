@@ -1,0 +1,127 @@
+{
+  "chart_type": "line",
+  "data": {
+    "columns": [
+      "Month",
+      "Total Revenue"
+    ],
+    "rows": [
+      [
+        "Jul 01, 2024",
+        2630226313.0
+      ],
+      [
+        "Aug 01, 2024",
+        2597876736.0
+      ],
+      [
+        "Sep 01, 2024",
+        2390680030.0
+      ],
+      [
+        "Oct 01, 2024",
+        2583203421.0
+      ],
+      [
+        "Nov 01, 2024",
+        2523763004.0
+      ],
+      [
+        "Dec 01, 2024",
+        2586353806.0
+      ],
+      [
+        "Jan 01, 2025",
+        2521812438.0
+      ],
+      [
+        "Feb 01, 2025",
+        2333105678.0
+      ],
+      [
+        "Mar 01, 2025",
+        2570717938.0
+      ],
+      [
+        "Apr 01, 2025",
+        2439364737.0
+      ],
+      [
+        "May 01, 2025",
+        2572782370.0
+      ],
+      [
+        "Jun 01, 2025",
+        906477811.0
+      ],
+      [
+        null,
+        null
+      ]
+    ]
+  },
+  "analysis": "Revenue trend shows general fluctuation between **$2.3 billion** and **$2.6 billion** from July 2024 to May 2025.\n\n*   **Highest Revenue**: July 2024 at **$2.63 billion**.\n*   **Lowest Revenue (excluding June 2025)**: February 2025 at **$2.33 billion**.\n\nA significant decline is observed in June 2025, with revenue dropping to **$0.91 billion**.",
+  "response": "Revenue trend shows general fluctuation between **$2.3 billion** and **$2.6 billion** from July 2024 to May 2025.\n\n*   **Highest Revenue**: July 2024 at **$2.63 billion**.\n*   **Lowest Revenue (excluding June 2025)**: February 2025 at **$2.33 billion**.\n\nA significant decline is observed in June 2025, with revenue dropping to **$0.91 billion**.",
+  "charts": [
+    {
+      "chartType": "line",
+      "data": [
+        {
+          "Month": "Jul 01, 2024",
+          "Total Revenue": 2630226313.0
+        },
+        {
+          "Month": "Aug 01, 2024",
+          "Total Revenue": 2597876736.0
+        },
+        {
+          "Month": "Sep 01, 2024",
+          "Total Revenue": 2390680030.0
+        },
+        {
+          "Month": "Oct 01, 2024",
+          "Total Revenue": 2583203421.0
+        },
+        {
+          "Month": "Nov 01, 2024",
+          "Total Revenue": 2523763004.0
+        },
+        {
+          "Month": "Dec 01, 2024",
+          "Total Revenue": 2586353806.0
+        },
+        {
+          "Month": "Jan 01, 2025",
+          "Total Revenue": 2521812438.0
+        },
+        {
+          "Month": "Feb 01, 2025",
+          "Total Revenue": 2333105678.0
+        },
+        {
+          "Month": "Mar 01, 2025",
+          "Total Revenue": 2570717938.0
+        },
+        {
+          "Month": "Apr 01, 2025",
+          "Total Revenue": 2439364737.0
+        },
+        {
+          "Month": "May 01, 2025",
+          "Total Revenue": 2572782370.0
+        },
+        {
+          "Month": "Jun 01, 2025",
+          "Total Revenue": 906477811.0
+        },
+        {
+          "Month": null,
+          "Total Revenue": null
+        }
+      ],
+      "xKey": "Month",
+      "yKey": "Total Revenue",
+      "title": ""
+    }
+  ]
+}

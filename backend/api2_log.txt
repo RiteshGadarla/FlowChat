@@ -1,0 +1,13 @@
+INFO:conversational_bi:--- Pipeline Start: Question = 'show revenue trend by month' | Dataset = 'Sales' ---
+INFO:conversational_bi:Step 1: Fetching schema for table 'tbl_sales_8a8831'
+INFO:conversational_bi:Step 2: Sending schema to LLM to generate SQL
+INFO:google_genai.models:AFC is enabled with max remote calls: 10.
+INFO:httpx:HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+INFO:conversational_bi:Generated SQL:
+SELECT date_trunc('month', date)::date AS "Month", SUM(revenue) AS "Total Revenue" FROM tbl_sales_8a8831 GROUP BY 1 ORDER BY 1
+INFO:conversational_bi:Step 3: Executing generated SQL on PostgreSQL
+INFO:conversational_bi:Step 4: Sending query results to LLM for final analysis summary
+INFO:google_genai.models:AFC is enabled with max remote calls: 10.
+INFO:httpx:HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+INFO:conversational_bi:Step 5: Detecting optimal chart structure
+INFO:conversational_bi:--- Pipeline Completion: Returning Chart & Insights ---

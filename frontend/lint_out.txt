@@ -1,0 +1,48 @@
+
+> frontend@0.0.0 lint
+> eslint .
+
+
+C:\GeeksForGeeks\Main Code\FlowChat\frontend\src\components\ChatInput.jsx
+  1:28  error  'useCallback' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+C:\GeeksForGeeks\Main Code\FlowChat\frontend\src\components\DatasetList.jsx
+  30:6  warning  React Hook useEffect has a missing dependency: 'fetchDatasets'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\GeeksForGeeks\Main Code\FlowChat\frontend\src\components\charts\PieChartViz.jsx
+  46:83  error  'name' is defined but never used  no-unused-vars
+
+C:\GeeksForGeeks\Main Code\FlowChat\frontend\src\context\AuthContext.jsx
+  16:7   error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  14 |     const savedUser = localStorage.getItem('flowchat_user');
+  15 |     if (savedToken && savedUser) {
+> 16 |       setToken(savedToken);
+     |       ^^^^^^^^ Avoid calling setState() directly within an effect
+  17 |       setUser(JSON.parse(savedUser));
+  18 |     }
+  19 |     setLoading(false);  react-hooks/set-state-in-effect
+  49:17  error  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        react-refresh/only-export-components
+
+C:\GeeksForGeeks\Main Code\FlowChat\frontend\src\context\ChatContext.jsx
+   21:12  error  'e' is defined but never used                                                                                                   no-unused-vars
+  171:17  error  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\GeeksForGeeks\Main Code\FlowChat\frontend\src\pages\LandingPage.jsx
+  1:10  error  'useState' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  3:10  error  'useAuth' is defined but never used. Allowed unused vars must match /^[A-Z_]/u   no-unused-vars
+
+C:\GeeksForGeeks\Main Code\FlowChat\frontend\src\utils\smartChartLayout.js
+  50:9  error  'absMax' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+C:\GeeksForGeeks\Main Code\FlowChat\frontend\vite.config.js
+  13:25  error  '__dirname' is not defined  no-undef
+
+✖ 11 problems (10 errors, 1 warning)
+
