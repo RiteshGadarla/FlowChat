@@ -10,7 +10,7 @@ import { FileDown } from 'lucide-react';
 
 export default function ChatPage() {
   const { isAuthenticated, loading } = useAuth();
-  const { currentChat, createChat, sendMessage } = useChat();
+  const { currentChat, createChat, sendMessage, selectedDataset } = useChat();
   const navigate = useNavigate();
 
   // Redirect if unauthenticated
@@ -74,11 +74,18 @@ export default function ChatPage() {
             background: '#000',
           }}
         >
-          <span style={{ color: '#a1a1aa', fontSize: '0.875rem', fontWeight: 500 }}>
-            {currentChat?.title && currentChat.title !== 'New Chat'
-              ? currentChat.title
-              : 'FlowChat'}
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <span style={{ color: '#a1a1aa', fontSize: '0.875rem', fontWeight: 500 }}>
+              {currentChat?.title && currentChat.title !== 'New Chat'
+                ? currentChat.title
+                : 'FlowChat'}
+            </span>
+            {selectedDataset && (
+              <span style={{ color: '#52525b', fontSize: '0.8rem', padding: '2px 8px', background: '#1a1a1a', borderRadius: '12px' }}>
+                Active Dataset: {selectedDataset}
+              </span>
+            )}
+          </div>
 
           <button
             onClick={handleExportPDF}

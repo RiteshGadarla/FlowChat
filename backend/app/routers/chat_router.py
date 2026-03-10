@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException, Header
 from typing import Optional
 from app.schemas.chat_schema import ChatQueryRequest, SaveChatRequest
 from app.services.chat_service import save_chat, get_history, get_chat
-from app.services.orchestrator import run_conversational_bi_pipeline
+from app.services.query_engine import process_chat_query
 from app.utils.jwt_handler import verify_token
 from app.utils.logger import logger
 
@@ -24,8 +24,8 @@ def _get_user_id(authorization: Optional[str]) -> str:
 async def query_chat(payload: ChatQueryRequest, authorization: Optional[str] = Header(None)):
     user_id = _get_user_id(authorization)
     try:
-        response = await run_conversational_bi_pipeline(payload.query, payload.dataset)
-        return {"response": response.get("final_answer", ""), "charts": response.get("visualization_recommendations", [])}
+        response = await process_chat_query(payload.dataset, payload.query)
+        return response
     except Exception as e:
         logger.error(f"Error in /chat/query: {e}")
         raise HTTPException(status_code=500, detail=str(e))

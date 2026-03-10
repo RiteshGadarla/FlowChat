@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback } from 'react';
 import { useChat } from '../context/ChatContext';
-import DatasetSelector from './DatasetSelector';
+import DatasetList from './DatasetList';
 import { createSpeechRecognizer } from '../utils/speechToText';
 import { Send, Mic, MicOff } from 'lucide-react';
 
@@ -97,10 +97,7 @@ export default function ChatInput({ onSend }) {
         onFocusCapture={(e) => (e.currentTarget.style.borderColor = '#3f3f46')}
         onBlurCapture={(e) => (e.currentTarget.style.borderColor = '#2a2a2a')}
       >
-        {/* Dataset selector */}
-        <div style={{ paddingBottom: '1px' }}>
-          <DatasetSelector />
-        </div>
+        {/* Dataset selector removed from input row */}
 
         {/* Text area */}
         <textarea
@@ -159,6 +156,9 @@ export default function ChatInput({ onSend }) {
       <p style={{ color: '#27272a', fontSize: '0.72rem', textAlign: 'center', marginTop: '8px' }}>
         Press Enter to send · Shift+Enter for new line
       </p>
+
+      {/* Dataset List below chat input */}
+      <DatasetList />
     </div>
   );
 }

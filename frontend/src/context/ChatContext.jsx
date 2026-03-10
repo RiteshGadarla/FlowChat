@@ -16,7 +16,25 @@ function loadChatsFromStorage() {
 }
 
 function saveChatsToStorage(chats) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
+  } catch (e) {
+    console.warn('Storage quota exceeded. Saving chats without large chart data...');
+    try {
+      // Create a leaner version of chats by omitting heavy chart data 
+      // and keeping only the last 20 chats
+      const leanChats = chats.slice(0, 20).map(chat => ({
+        ...chat,
+        messages: chat.messages.map(msg => ({
+          ...msg,
+          charts: msg.charts ? msg.charts.map(c => ({...c, data: []})) : []
+        }))
+      }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(leanChats));
+    } catch (err) {
+      console.error('Failed to save even lean chats to local storage', err);
+    }
+  }
 }
 
 export function ChatProvider({ children }) {
