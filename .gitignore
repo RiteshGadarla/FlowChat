@@ -1,0 +1,28 @@
+# Node modules and packages
+node_modules/
+npm-debug.log
+package-lock.json
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# IDEs and Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Any top-level python environments if inadvertently created
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc

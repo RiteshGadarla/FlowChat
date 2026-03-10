@@ -6,7 +6,7 @@ import sys
 # Add the backend directory to sys.path to allow imports from app
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from app.utils.llm import generate_gemini_response, MODEL_MAP
+from app.utils.llm import _generate_with_model, PRIMARY_MODEL, BACKUP_MODEL
 from app.utils.db import execute_async_query
 from app.utils.logger import logger
 
@@ -17,16 +17,20 @@ async def test_llm_speed():
     
     prompt = "Explain the concept of database indexing in exactly 200 words."
     
-    for model_id in sorted(MODEL_MAP.keys()):
-        model_name = MODEL_MAP[model_id]
-        print(f"\nTesting Model ID {model_id}: {model_name}")
+    models_to_test = {
+        "Primary": PRIMARY_MODEL,
+        "Backup": BACKUP_MODEL
+    }
+    
+    for role, model_name in models_to_test.items():
+        print(f"\nTesting {role} Model: {model_name}")
         
         times = []
         for i in range(2):
             start_time = time.time()
             try:
                 # We'll invoke it and wait
-                response = await generate_gemini_response(prompt, model_id=model_id, temperature=0.1)
+                response = await _generate_with_model(model_name, prompt, temperature=0.1, max_retries=1)
                 end_time = time.time()
                 duration = end_time - start_time
                 times.append(duration)

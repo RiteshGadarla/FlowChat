@@ -15,30 +15,71 @@ async def process_queries(query_requests: list, database_name: str) -> list:
     requests_json = json.dumps(query_requests)
     
     prompt = f"""
-    You are the SQL Generation Agent.
-    Database: {database_name}
-    Schema Info:
+    Role
+    You are the SQL Query Generation Agent responsible for converting dataset descriptions into efficient SQL queries.
+    
+    Your output will be executed directly against a PostgreSQL database.
+    
+    Input
+    query_description: {requests_json}
+    database_schema:
     {schema_desc}
     
-    Here is a list of objectives:
-    {requests_json}
+    Goal
+    Generate SQL that retrieves exactly the dataset described, ensuring correctness and efficiency.
     
-    Write TWO valid PostgreSQL queries for EVERY objective in the list:
-    1. A raw query (`sql_query_raw`) that retrieves the detailed records (e.g. `SELECT * FROM ...`).
-    2. An aggregated query (`sql_query_aggregated`) that performs data aggregations, calculations, grouping, ordering, and limits directly in the SQL (e.g. `SELECT category, SUM(revenue)...`).
+    SQL Generation Rules
+    1. Generate one SQL query per dataset description.
+    2. Use joins when combining related tables.
+    3. Use aggregations where required.
+    4. Complex SQL is allowed if needed to retrieve correct data.
+    5. Prefer retrieving complete datasets needed for analysis.
     
-    Return STRICTLY this JSON format (no markdown code blocks, do not wrap in ```json):
+    Allowed SQL Constructs
+    JOIN, GROUP BY, HAVING, CTE, SUBQUERIES, WINDOW FUNCTIONS
+    
+    Schema Safety Rules
+    • Only use tables present in the schema
+    • Only use columns present in the schema
+    • Use correct join keys when combining tables
+    • Never invent schema elements
+    
+    Validation Checklist
+    Before returning SQL ensure:
+    • tables exist in schema
+    • columns exist in schema
+    • joins use valid relationships
+    • query matches dataset description
+    
+    Error Handling
+    If the dataset cannot be generated due to schema mismatch or missing fields, correctly set status and reason.
+    
+    Output Schema
+    You must return a JSON array of objects, strictly following this structure for each input query_description:
+    
+    Success Case:
     [
       {{
-        "id": "query_1",
-        "sql_query_raw": "SELECT * ...",
-        "sql_query_aggregated": "SELECT category, SUM(revenue) ..."
+        "query_id": "query_1",
+        "status": "success",
+        "sql_query": "SQL query here",
+        "reason": null
+      }}
+    ]
+    
+    Failure Case:
+    [
+      {{
+        "query_id": "query_1",
+        "status": "failed",
+        "sql_query": null,
+        "reason": "required fields or tables are not present in the schema"
       }}
     ]
     """
     
     # Generate all SQL queries at once
-    response_text = await generate_gemini_response(prompt, model_id=3, temperature=0.1)
+    response_text = await generate_gemini_response(prompt, temperature=0.1)
     
     # Parse LLM Output
     try:
@@ -54,57 +95,50 @@ async def process_queries(query_requests: list, database_name: str) -> list:
         # Return failed status for all
         return [{
             "query_id": req['id'],
-            "sql_query_raw": "",
-            "sql_query_aggregated": "",
-            "result_data_raw": [],
-            "result_data_aggregated": [],
+            "sql_query": None,
+            "result_data": [],
             "status": "failed",
             "error_message": "LLM failed to generate valid JSON array of SQL queries."
         } for req in query_requests]
         
     # Create execution maps mapping ID -> SQLs
-    sql_raw_map = {item["id"]: item.get("sql_query_raw", "") for item in generated_sqls if "id" in item}
-    sql_agg_map = {item["id"]: item.get("sql_query_aggregated", "") for item in generated_sqls if "id" in item}
+    sql_query_map = {item.get("query_id"): item for item in generated_sqls if "query_id" in item}
 
     # 2. Parallel Database Execution
-    async def run_query_task(req_id: str, sql_raw: str, sql_agg: str):
-        if not sql_raw and not sql_agg:
+    async def run_query_task(req_id: str):
+        item = sql_query_map.get(req_id, {})
+        sql_query = item.get("sql_query", "")
+        status = item.get("status", "failed")
+        reason = item.get("reason", "LLM failed to generate a query for this ID.")
+        
+        if status != "success" or not sql_query:
             return {
                 "query_id": req_id,
-                "sql_query_raw": "",
-                "sql_query_aggregated": "",
-                "result_data_raw": [],
-                "result_data_aggregated": [],
+                "sql_query": sql_query,
+                "result_data": [],
                 "status": "failed",
-                "error_message": "No SQL constructed for this query ID."
+                "error_message": reason
             }
             
-        # Execute both queries concurrently
+        # Execute query
         try:
-            raw_task = asyncio.create_task(execute_async_query(sql_raw, database_name) if sql_raw else asyncio.sleep(0, result=[]))
-            agg_task = asyncio.create_task(execute_async_query(sql_agg, database_name) if sql_agg else asyncio.sleep(0, result=[]))
+            result_data = await execute_async_query(sql_query, database_name)
             
-            result_data_raw, result_data_aggregated = await asyncio.gather(raw_task, agg_task)
-            
-            if result_data_raw is None or result_data_aggregated is None:
-                raise Exception("One of the queries returned None (execution error).")
+            if result_data is None:
+                raise Exception("The query returned None (execution error).")
                 
             return {
                 "query_id": req_id,
-                "sql_query_raw": sql_raw,
-                "sql_query_aggregated": sql_agg,
-                "result_data_raw": result_data_raw or [],
-                "result_data_aggregated": result_data_aggregated or [],
+                "sql_query": sql_query,
+                "result_data": result_data,
                 "status": "success",
                 "error_message": None
             }
         except Exception as e:
             return {
                 "query_id": req_id,
-                "sql_query_raw": sql_raw,
-                "sql_query_aggregated": sql_agg,
-                "result_data_raw": [],
-                "result_data_aggregated": [],
+                "sql_query": sql_query,
+                "result_data": [],
                 "status": "failed",
                 "error_message": f"Query execution failed: {e}"
             }
@@ -112,7 +146,7 @@ async def process_queries(query_requests: list, database_name: str) -> list:
     tasks = []
     for req in query_requests:
         qid = req["id"]
-        tasks.append(run_query_task(qid, sql_raw_map.get(qid, ""), sql_agg_map.get(qid, "")))
+        tasks.append(run_query_task(qid))
         
     results = await asyncio.gather(*tasks)
     return list(results)

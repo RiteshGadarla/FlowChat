@@ -1,0 +1,14 @@
+{
+  "name": "flowchat-root",
+  "version": "1.0.0",
+  "description": "FlowChat Root Runner",
+  "scripts": {
+    "seed": "cd backend && .venv/bin/python seed_test_user.py",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:backend": "cd backend && .venv/bin/python run.py",
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\""
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

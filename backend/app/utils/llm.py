@@ -11,32 +11,13 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 if GEMINI_API_KEY:
     genai.configure(api_key=GEMINI_API_KEY)
 
-# Using gemini-2.5-flash-lite across the board to benefit from the higher 10 RPM quota
-# MODEL_MAP = {
-#     1: "models/gemini-3.1-flash-lite-preview",  # fastest / cheapest
-#     2: "models/gemini-3-flash-preview",         # balanced speed + reasoning
-#     3: "models/gemma-3-12b-it",                 # stronger reasoning
-#     4: "models/gemma-3-27b-it"                  # highest quality
-# }
+PRIMARY_MODEL = "models/gemini-3.1-flash-lite-preview"
+BACKUP_MODEL = "models/gemma-3-27b-it"
 
-MODEL_MAP = {
-    1: "models/gemini-3.1-flash-lite-preview",  # fastest / cheapest
-    2: "models/gemini-3.1-flash-lite-preview",       # balanced speed + reasoning
-    3: "models/gemini-3.1-flash-lite-preview",                # stronger reasoning
-    4: "models/gemini-3.1-flash-lite-preview"              # highest quality
-}
-
-
-async def generate_gemini_response(prompt: str, model_id: int, temperature: float = 0.7, max_retries: int = 6) -> str:
-    """
-    Sends a prompt to the specified Gemini model and returns the output with exponential backoff on 429 errors.
-    """
-    model_name = MODEL_MAP.get(model_id, "gemma-3-12b-it")
+async def _generate_with_model(model_name: str, prompt: str, temperature: float, max_retries: int) -> str:
     model = genai.GenerativeModel(model_name)
-    
     for attempt in range(max_retries):
         try:
-            # Generate content asynchronously with temperature
             response = await model.generate_content_async(
                 prompt,
                 generation_config=genai.types.GenerationConfig(temperature=temperature)
@@ -53,5 +34,16 @@ async def generate_gemini_response(prompt: str, model_id: int, temperature: floa
                     logger.error(f"Max retries reached for {model_name}: {e}")
                     raise
             else:
-                # If it's a different error, just raise it immediately
+                logger.error(f"Error with {model_name}: {e}")
                 raise
+
+async def generate_gemini_response(prompt: str, temperature: float = 0.7, max_retries: int = 6) -> str:
+    """
+    Sends a prompt to the primary Gemini model. Falls back to the backup model on failure.
+    """
+    try:
+        return await _generate_with_model(PRIMARY_MODEL, prompt, temperature, max_retries)
+    except Exception as e:
+        logger.warning(f"Primary model {PRIMARY_MODEL} failed. Falling back to backup model {BACKUP_MODEL}. Error: {e}")
+        return await _generate_with_model(BACKUP_MODEL, prompt, temperature, 2)  # Fewer retries for backup
+

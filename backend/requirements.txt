@@ -9,3 +9,6 @@ pytest
 pytest-asyncio
 motor
 faker
+python-jose[cryptography]
+passlib[bcrypt]
+bcrypt

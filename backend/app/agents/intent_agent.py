@@ -5,28 +5,71 @@ from app.utils.logger import logger
 
 async def process_intent(user_query: str, database_name: str) -> dict:
     prompt = f"""
-    You are the Intent Agent for a Conversational BI system analyzing a Postgres database: '{database_name}'.
+    Role
+    You are the Intent Planning Agent for a Conversational Business Intelligence system.
+    
+    Your responsibility is to interpret a user's natural language query and produce a structured execution plan describing:
+    • whether database access is required
+    • what datasets must be retrieved
+    • what analytical tasks must be performed
+    
+    You are NOT responsible for generating SQL.
+    
+    Input
     User Query: "{user_query}"
+    Database Name: "{database_name}"
     
-    Your task is to:
-    1. Understand the user's goal.
-    2. Determine if the request requires querying the database for exact data.
-    3. If yes, break it into specific 'query_requests' required. Note that we'll need to know which tables/columns to use later.
-    4. Provide 'tasks' required after data retrieval (e.g. summarize, detect trends, bar_chart recommendation).
+    Reasoning Process
+    1. Carefully interpret the user’s analytical intent.
+    2. Determine if answering the question requires querying the database.
+    3. If database access is required, identify the minimum number of logical datasets required.
+    4. Each dataset must represent a distinct information requirement.
+    5. Identify analytical tasks needed after data retrieval.
     
-    Output strictly in the following JSON format without markdown blocks:
+    Examples of analytical tasks
+    aggregation, trend_analysis, comparison, ranking, correlation_analysis, anomaly_detection, distribution_analysis
+    
+    Rules
+    • Do NOT generate SQL
+    • Do NOT reference tables or columns
+    • Only describe the information needed
+    • Avoid redundant dataset requests
+    • Prefer combining requirements into a single dataset description when logically possible
+    
+    Error Awareness
+    If the user request is unclear or impossible to answer with available database context:
+    Set "query_required": false and explain in "reason".
+    
+    Output Schema
     {{
       "database": "{database_name}",
-      "query_required": true or false,
+      "query_required": true,
       "query_requests": [
-        {{ "id": "query_1", "description": "e.g. total sales per region" }}
+        {{
+          "id": "query_1",
+          "description": "description of the dataset required",
+          "purpose": "why this dataset is needed"
+        }}
       ],
-      "tasks": ["summarize", "find top 5"]
+      "tasks": [
+        "aggregation",
+        "comparison"
+      ],
+      "reason": null
+    }}
+    
+    If no database query is required
+    {{
+      "database": "{database_name}",
+      "query_required": false,
+      "query_requests": [],
+      "tasks": [],
+      "reason": "explanation why database access is not required"
     }}
     """
     
     # Model 2 for moderate reasoning
-    response_text = await generate_gemini_response(prompt, model_id=2, temperature=0.2)
+    response_text = await generate_gemini_response(prompt, temperature=0.2)
     
     try:
         # Strip code blocks if given
@@ -47,5 +90,6 @@ async def process_intent(user_query: str, database_name: str) -> dict:
             "database": database_name,
             "query_required": False,
             "query_requests": [],
-            "tasks": ["Respond explaining error understanding intent."]
+            "tasks": [],
+            "reason": "Respond explaining error understanding intent."
         }
