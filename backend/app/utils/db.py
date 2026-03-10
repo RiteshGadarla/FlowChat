@@ -15,7 +15,8 @@ async def execute_async_query(query: str, database_name: str, *args):
     password = os.getenv("POSTGRES_PASSWORD", "admin123")
     host = os.getenv("POSTGRES_HOST", "localhost")
     port = os.getenv("POSTGRES_PORT", "5432")
-    database = database_name
+    # All dynamically uploaded CSV datasets go automatically into the primary 'postgres' database
+    database = os.getenv("POSTGRES_DB", "postgres")
 
     dsn = f"postgresql://{user}:{password}@{host}:{port}/{database}"
 
@@ -54,10 +55,34 @@ async def get_table_schema_description(database_name: str) -> str:
     """
     Retrieves the table names, column names, and data types for the given Postgres database.
     """
-    query = """
+    from app.utils.mongo import get_document
+    
+    # Identify which actual PostgreSQL tables belong to this conceptual 'database'
+    target_tables = []
+    
+    # 1. Check if it's a multi-table database like 'amazon_analytics' seeded natively
+    meta = await get_document("db_metadata", {"_id": database_name})
+    if meta and "tables" in meta:
+        target_tables = meta["tables"]
+    
+    # 2. Check if it's a single-table uploaded dataset
+    if not target_tables:
+        dataset = await get_document("datasets", {"table_name": database_name})
+        if dataset and "table_name" in dataset:
+            target_tables = [dataset["table_name"]]
+            
+    # Fallback to the requested name directly if neither matched
+    if not target_tables:
+        target_tables = [database_name]
+        
+    # Format for SQL IN clause safely
+    in_clause = ", ".join([f"'{t}'" for t in target_tables])
+    
+    query = f"""
     SELECT table_name, column_name, data_type 
     FROM information_schema.columns 
     WHERE table_schema = 'public' 
+    AND table_name IN ({in_clause})
     ORDER BY table_name, ordinal_position;
     """
     
@@ -65,8 +90,9 @@ async def get_table_schema_description(database_name: str) -> str:
     password = os.getenv("POSTGRES_PASSWORD", "admin123")
     host = os.getenv("POSTGRES_HOST", "localhost")
     port = os.getenv("POSTGRES_PORT", "5432")
+    database = os.getenv("POSTGRES_DB", "postgres")
     
-    dsn = f"postgresql://{user}:{password}@{host}:{port}/{database_name}"
+    dsn = f"postgresql://{user}:{password}@{host}:{port}/{database}"
     
     try:
         conn = await asyncpg.connect(dsn=dsn)

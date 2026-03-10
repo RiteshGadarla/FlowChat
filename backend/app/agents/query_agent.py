@@ -38,9 +38,37 @@ async def process_queries(query_requests: list, database_name: str) -> list:
        - Prefer ordering by a date/time column first (ascending).
        - If no date/time column is present, order by the primary numeric measure (descending) or by the text label/category (ascending).
        - Never omit ORDER BY.
-    
-    Allowed SQL Constructs
-    JOIN, GROUP BY, HAVING, CTE, SUBQUERIES, WINDOW FUNCTIONS
+    7. If the dataset description asks for "top N", "bottom N", "highest N", "lowest N",
+    you MUST include a LIMIT clause with the requested number.
+
+    Examples:
+    - "top 5 campaigns by revenue" → ORDER BY revenue DESC LIMIT 5
+    - "bottom 10 products by sales" → ORDER BY sales ASC LIMIT 10
+
+    8. Do not return unnecessary rows. Always restrict the dataset size when possible.
+
+    9. When the request contains a specific numeric limit, the SQL MUST include LIMIT.
+    10. If the dataset description asks for a single best/worst entity
+        (e.g., highest, lowest, maximum, minimum, best, worst, top performer),
+        you MUST return only one result using LIMIT 1.
+
+        Examples:
+        - "Which campaign generated the highest revenue?" → ORDER BY revenue DESC LIMIT 1
+        - "Which product has the lowest sales?" → ORDER BY sales ASC LIMIT 1
+
+    11. Return only the columns necessary to answer the question.
+        Do NOT use SELECT * unless the request explicitly requires all columns.
+
+    12. If the dataset request could produce an extremely large result and
+        no explicit limit is provided, apply a safe default LIMIT of 1000 rows.
+
+    13. Always ensure the dataset size is appropriate for downstream analysis
+    and avoid returning unnecessarily large datasets.
+    Allowed SQL Constructs & Complexity
+    10. Do NOT write simplistic queries if the scenario realistically requires deep analytics.
+    11. Embrace advanced data wrangling constructs: CTEs, recursive queries, deep JOINs, GROUP BY cascades, robust HAVING clauses, and sophisticated WINDOW FUNCTIONS.
+    12. You are highly capable of creating very complex and robust queries. Solve the analytical problem logically and efficiently.
+    13. JOIN, GROUP BY, HAVING, CTE, SUBQUERIES, WINDOW FUNCTIONS are highly encouraged.
     
     Schema Safety Rules
     • Only use tables present in the schema

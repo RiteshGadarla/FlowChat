@@ -14,10 +14,13 @@ async def insert_document(collection_name: str, document: dict) -> str:
     result = await collection.insert_one(document)
     return str(result.inserted_id)
 
-async def update_document(collection_name: str, query: dict, update_data: dict):
+async def update_document(collection_name: str, query: dict, update_data: dict, push: bool = False):
     """Updates documents matching the query."""
     collection = db[collection_name]
-    await collection.update_many(query, {"$set": update_data})
+    if push:
+        await collection.update_many(query, {"$addToSet": update_data})
+    else:
+        await collection.update_many(query, {"$set": update_data})
 
 async def get_document(collection_name: str, query: dict) -> dict:
     """Gets a single document matching the query."""

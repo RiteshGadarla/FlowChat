@@ -1,18 +1,21 @@
+import React, { useState } from 'react';
 import { useChat } from '../context/ChatContext';
 import { useAuth } from '../context/AuthContext';
 import UserMenu from './UserMenu';
+import DatasetModal from './DatasetModal';
 import { MessageSquarePlus, Database, MessageSquare, Trash2 } from 'lucide-react';
 
 export default function Sidebar() {
   const { chatHistory, currentChat, createChat, loadChat, deleteChat } = useChat();
   const { user } = useAuth();
+  const [isDatasetModalOpen, setIsDatasetModalOpen] = useState(false);
 
   function handleNewChat() {
     createChat();
   }
 
   function handleAddDataset() {
-    alert('Dataset upload coming soon');
+    setIsDatasetModalOpen(true);
   }
 
   const sidebarStyle = {
@@ -193,6 +196,11 @@ export default function Sidebar() {
       <div style={{ padding: '12px', borderTop: '1px solid #1a1a1a' }}>
         <UserMenu username={user?.username || 'User'} />
       </div>
+
+      <DatasetModal 
+        isOpen={isDatasetModalOpen} 
+        onClose={() => setIsDatasetModalOpen(false)} 
+      />
     </aside>
   );
 }

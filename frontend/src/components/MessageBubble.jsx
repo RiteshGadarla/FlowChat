@@ -1,5 +1,7 @@
 import ChartRenderer from './ChartRenderer';
 
+import ErrorBoundary from './ErrorBoundary';
+
 export default function MessageBubble({ message, messageIndex }) {
   const isUser = message.role === 'user';
 
@@ -54,10 +56,12 @@ export default function MessageBubble({ message, messageIndex }) {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', marginTop: '16px' }}>
             {message.charts.map((chartConfig, i) => (
               <div key={`chart-${i}`} style={{ width: '100%' }}>
-                <ChartRenderer
-                  config={chartConfig}
-                  chartId={`chart-${messageIndex}-${i}`}
-                />
+                <ErrorBoundary>
+                  <ChartRenderer
+                    config={chartConfig}
+                    chartId={`chart-${messageIndex}-${i}`}
+                  />
+                </ErrorBoundary>
               </div>
             ))}
           </div>

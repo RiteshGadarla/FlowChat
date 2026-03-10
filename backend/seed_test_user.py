@@ -9,6 +9,11 @@ async def seed_user():
     password = "1234"
     
     # Check if user exists
+    
+    # Delete all users before creating new one
+    print("Deleting all existing users...")
+    await db["users"].delete_many({})
+    
     user = await db["users"].find_one({"username": username})
     
     salt = bcrypt.gensalt()

@@ -3,9 +3,13 @@ import { useChat } from '../context/ChatContext';
 import { useAuth } from '../context/AuthContext';
 import { ChevronDown, Database } from 'lucide-react';
 
-function formatLabel(id) {
+function formatLabel(id, username) {
   if (!id) return '';
-  return id.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+  let name = id;
+  if (username && id.startsWith(username + '_')) {
+    name = id.substring(username.length + 1);
+  }
+  return name.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
 }
 
 export default function DatasetSelector() {
@@ -15,7 +19,7 @@ export default function DatasetSelector() {
   const menuRef = useRef(null);
 
   const allowed = user?.allowed_datasets || [];
-  const datasets = allowed.map(id => ({ id, label: formatLabel(id) }));
+  const datasets = allowed.map(id => ({ id, label: formatLabel(id, user?.username) }));
   
   // Auto-select first if none selected and datasets available
   useEffect(() => {

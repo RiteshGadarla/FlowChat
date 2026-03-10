@@ -3,7 +3,7 @@ import asyncio
 from app.utils.llm import generate_gemini_response
 from app.utils.logger import logger
 
-CHUNK_SIZE = 150 # items per chunk
+CHUNK_SIZE = 2500 # Increased to maximize models rich 1M context capabilities
 
 async def extract_chunk_insights(data: list, query_id: str) -> dict:
     """Extracts granular insights from a data chunk or entire dataset."""
@@ -126,13 +126,19 @@ async def analyze_dataset(query_result: dict) -> dict:
             "insights": []
         }
         
-    # Perform chunking if data is too large
+    # Aggressive row truncation to protect API usage (target < 100k chars)
+    # Average JSON row is ~200 chars. 100,000 / 200 = ~500 rows.
+    if len(data) > 500:
+        data = data[:500]
+
+    # Perform chunking if data is still too large
     if len(data) > CHUNK_SIZE:
         chunks = [data[i:i + CHUNK_SIZE] for i in range(0, len(data), CHUNK_SIZE)]
-        chunk_tasks = [extract_chunk_insights(chunk, query_id) for chunk in chunks]
-        
-        # Parallel execution of chunk analysis
-        chunk_results = await asyncio.gather(*chunk_tasks)
+        chunk_results = []
+        for chunk in chunks:
+            # Process sequentially to avoid 429 parallel firing rate limits 
+            res = await extract_chunk_insights(chunk, query_id)
+            chunk_results.append(res)
         
         # Merge the chunk results
         return await merge_insights(chunk_results, query_id)
@@ -158,5 +164,8 @@ async def process_analyses(query_results: list) -> list:
         else:
             analysis_tasks.append(get_failed_analysis(result))
             
-    results = await asyncio.gather(*analysis_tasks)
-    return list(results)
+    results = []
+    for task in analysis_tasks:
+        results.append(await task)
+        
+    return results

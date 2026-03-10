@@ -179,22 +179,21 @@ async def main():
     conn = await asyncpg.connect(dsn=dsn)
     
     try:
-        # Check if already populated by seeing if customers has data
-        tables_exist = False
-        try:
-            await conn.fetchval("SELECT 1 FROM customers LIMIT 1")
-            tables_exist = True
-        except asyncpg.exceptions.UndefinedTableError:
-            pass
-            
-        if not tables_exist:
-            await create_tables(conn)
-            await seed_data(conn)
-            print("Database seeded successfully")
-            print("Tables created: customers, sellers, products, orders, order_items, reviews")
-            print("Records inserted: ~11k rows")
-        else:
-            print(f"Database {TARGET_DB} already appears to be seeded.")
+        print("Dropping existing tables to start fresh...")
+        await conn.execute("""
+            DROP TABLE IF EXISTS reviews CASCADE;
+            DROP TABLE IF EXISTS order_items CASCADE;
+            DROP TABLE IF EXISTS orders CASCADE;
+            DROP TABLE IF EXISTS products CASCADE;
+            DROP TABLE IF EXISTS sellers CASCADE;
+            DROP TABLE IF EXISTS customers CASCADE;
+        """)
+        
+        await create_tables(conn)
+        await seed_data(conn)
+        print("Database seeded successfully")
+        print("Tables created: customers, sellers, products, orders, order_items, reviews")
+        print("Records inserted: ~11k rows")
         
         await register_metadata()
     finally:
