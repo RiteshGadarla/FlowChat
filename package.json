@@ -3,14 +3,17 @@
   "version": "1.0.0",
   "description": "FlowChat Root Runner",
   "scripts": {
-    "seed:ubuntu": "bash -c 'cd backend && source .venv/bin/activate && python seed_test_user.py'",
-    "seed:windows": "cmd /c \"cd backend && .venv\\Scripts\\activate && python seed_test_user.py\"",
-
+    "install:ubuntu": "npm install && npm install --prefix frontend && (cd backend && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && docker-compose up -d)",
+    "install:windows": "npm install && npm install --prefix frontend && cd backend && python -m venv .venv && .venv\\Scripts\\pip install -r requirements.txt && docker-compose up -d",
+    "seed:user:ubuntu": "bash -c 'cd backend && source .venv/bin/activate && python seed_test_user.py'",
+    "seed:user:windows": "cmd /c \"cd backend && .venv\\Scripts\\activate && python seed_test_user.py\"",
+    "seed:amazon:ubuntu": "bash -c 'cd backend && source .venv/bin/activate && python seed.py'",
+    "seed:amazon:windows": "cmd /c \"cd backend && .venv\\Scripts\\activate && python seed.py\"",
+    "seed:all:ubuntu": "npm run seed:user:ubuntu && npm run seed:amazon:ubuntu",
+    "seed:all:windows": "npm run seed:user:windows && npm run seed:amazon:windows",
     "dev:frontend": "cd frontend && npm run dev",
-
     "dev:backend:ubuntu": "bash -c 'cd backend && source .venv/bin/activate && python run.py'",
     "dev:backend:windows": "cmd /c \"cd backend && .venv\\Scripts\\activate && python run.py\"",
-    
     "dev": "concurrently \"npm run dev:backend:windows\" \"npm run dev:frontend\"",
     "dev2": "concurrently \"npm run dev:backend:ubuntu\" \"npm run dev:frontend\""
   },
