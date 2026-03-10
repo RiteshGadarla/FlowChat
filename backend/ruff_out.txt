@@ -1,0 +1,55 @@
+E701 Multiple statements on one line (colon)
+  --> app\services\query_engine.py:22:23
+   |
+21 |     def is_numeric(val):
+22 |         if val is None: return False
+   |                       ^
+23 |         if isinstance(val, (int, float)): return True
+24 |         if isinstance(val, str):
+   |
+
+E701 Multiple statements on one line (colon)
+  --> app\services\query_engine.py:23:41
+   |
+21 |     def is_numeric(val):
+22 |         if val is None: return False
+23 |         if isinstance(val, (int, float)): return True
+   |                                         ^
+24 |         if isinstance(val, str):
+25 |             cleaned = val.replace(",", "").replace("%", "").strip()
+   |
+
+E701 Multiple statements on one line (colon)
+  --> app\services\query_engine.py:30:34
+   |
+29 |     def looks_like_date(s):
+30 |         if not isinstance(s, str): return False
+   |                                  ^
+31 |         return bool(re.match(r'^\d{1,2}-\d{1,2}-\d{4}$', s.strip()))
+   |
+
+F401 [*] `sqlalchemy.orm.Session` imported but unused
+  --> app\services\query_engine.py:97:32
+   |
+95 | # ──────────────────────────────────────────────────────────────
+96 | async def process_chat_query(dataset_name: str, question: str) -> dict:
+97 |     from sqlalchemy.orm import Session
+   |                                ^^^^^^^
+98 |     from app.core.database import SessionLocal
+99 |     from app.models.dataset_model import Dataset
+   |
+help: Remove unused import: `sqlalchemy.orm.Session`
+
+F541 [*] f-string without any placeholders
+   --> app\services\query_engine.py:176:17
+    |
+175 |     # Execute
+176 |     logger.info(f"Step 3: Executing generated SQL on PostgreSQL")
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+177 |     try:
+178 |         result_data = execute_sql(sql)
+    |
+help: Remove extraneous `f` prefix
+
+Found 5 errors.
+[*] 2 fixable with the `--fix` option.
