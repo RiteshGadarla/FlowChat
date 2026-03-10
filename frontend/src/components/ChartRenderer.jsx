@@ -48,17 +48,13 @@ export default function ChartRenderer({ config, chartId }) {
       case "kpi":
         return <KpiCard title={nameKey} value={value} />;
 
+      case "forecast":
+        return <ForecastChartViz data={data} xKey={xKey} yKey={yKey} />;
+
       default:
         return <div style={{ color: "#e4e4e7" }}>Unsupported chart</div>;
     }
   };
-    case "forecast":
-      return <ForecastChartViz data={data} xKey={xKey} yKey={yKey}/>
-
-    default:
-      return <div style={{ color: "#e4e4e7" }}>Unsupported chart</div>;
-  }
-}
 
   return (
     <div
