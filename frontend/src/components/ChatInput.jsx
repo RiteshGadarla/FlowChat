@@ -2,6 +2,7 @@ import { useState, useRef, useCallback } from 'react';
 import { useChat } from '../context/ChatContext';
 import DatasetSelector from './DatasetSelector';
 import { createSpeechRecognizer } from '../utils/speechToText';
+import { stopSpeech } from '../utils/textToSpeech';
 import { Send, Mic, MicOff } from 'lucide-react';
 
 export default function ChatInput({ onSend }) {
@@ -21,6 +22,10 @@ export default function ChatInput({ onSend }) {
   function handleSend() {
     const trimmed = value.trim();
     if (!trimmed || isLoading) return;
+    
+    // Stop any AI speech when user sends a new message
+    stopSpeech();
+    
     onSend(trimmed);
     setValue('');
     if (textareaRef.current) textareaRef.current.style.height = 'auto';

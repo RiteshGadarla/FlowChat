@@ -86,9 +86,11 @@ export function ChatProvider({ children }) {
         chat_id: chat.id,
       });
 
+      const responseContent = res.data.response || 'No response received.';
+      
       const assistantMsg = {
         role: 'assistant',
-        content: res.data.response || 'No response received.',
+        content: responseContent,
         charts: res.data.charts || [],
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
