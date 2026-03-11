@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Upload } from 'lucide-react';
 import api from '../services/api';
 
@@ -80,19 +81,19 @@ export default function DatasetModal({ isOpen, onClose }) {
     }
   };
 
-  return (
+  return createPortal(
     <div style={{
       position: 'fixed',
       top: 0,
       left: 0,
-      width: '100%',
-      height: '100%',
+      width: '100vw',
+      height: '100vh',
       background: 'rgba(0, 0, 0, 0.6)',
       backdropFilter: 'blur(4px)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      zIndex: 1000,
+      zIndex: 99999, // Extremely high zIndex to ensure it appears on top of everything
     }}>
       <div style={{
         background: '#1a1a1a',
@@ -252,6 +253,7 @@ export default function DatasetModal({ isOpen, onClose }) {
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
