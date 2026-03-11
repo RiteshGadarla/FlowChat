@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { X, ZoomIn, ZoomOut } from "lucide-react";
 
-export default function ChartExplainModal({ 
-  isOpen, 
-  onClose, 
-  title, 
-  children 
+export default function ChartExplainModal({
+  isOpen,
+  onClose,
+  title,
+  children
 }) {
   const [zoomLevel, setZoomLevel] = useState(1);
 
@@ -45,33 +46,33 @@ export default function ChartExplainModal({
     }
   };
 
-  return (
-    <div 
+  return createPortal(
+    <div
       onClick={handleBackdropClick}
       style={{
-        position: 'fixed', 
-        top: 0, 
-        left: 0, 
-        right: 0, 
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
         bottom: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.65)', 
+        backgroundColor: 'rgba(0, 0, 0, 0.65)',
         backdropFilter: 'blur(8px)',
         zIndex: 99999, // highest z-index
-        display: 'flex', 
-        alignItems: 'center', 
+        display: 'flex',
+        alignItems: 'center',
         justifyContent: 'center',
         padding: '24px'
       }}
     >
       <div style={{
-        width: '95vw', 
-        height: '95vh', 
-        backgroundColor: 'rgba(18, 18, 20, 0.85)', 
+        width: '95vw',
+        height: '95vh',
+        backgroundColor: 'rgba(18, 18, 20, 0.85)',
         backdropFilter: 'blur(16px)',
         WebkitBackdropFilter: 'blur(16px)',
-        borderRadius: '16px', 
-        border: '1px solid rgba(255, 255, 255, 0.1)', 
-        display: 'flex', 
+        borderRadius: '16px',
+        border: '1px solid rgba(255, 255, 255, 0.1)',
+        display: 'flex',
         flexDirection: 'column',
         boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05)',
         overflow: 'hidden'
@@ -84,11 +85,11 @@ export default function ChartExplainModal({
           padding: '20px 24px',
           borderBottom: '1px solid rgba(255, 255, 255, 0.08)'
         }}>
-          <h2 style={{ 
-            color: '#f4f4f5', 
-            margin: 0, 
-            textTransform: 'capitalize', 
-            fontSize: '1.25rem', 
+          <h2 style={{
+            color: '#f4f4f5',
+            margin: 0,
+            textTransform: 'capitalize',
+            fontSize: '1.25rem',
             fontWeight: 600,
             letterSpacing: '-0.01em'
           }}>
@@ -143,11 +144,11 @@ export default function ChartExplainModal({
             <button
               onClick={onClose}
               style={{
-                background: 'transparent', 
+                background: 'transparent',
                 border: 'none',
-                color: '#a1a1aa', 
-                cursor: 'pointer', 
-                display: 'flex', 
+                color: '#a1a1aa',
+                cursor: 'pointer',
+                display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 padding: '6px',
@@ -164,20 +165,16 @@ export default function ChartExplainModal({
         </div>
 
         {/* Main Chart Panel (Graph Preview) */}
-        <div style={{ 
-          flex: 1, 
-          padding: '24px', 
-          display: 'flex', 
-          justifyContent: 'center', 
+        <div style={{
+          flex: 1,
+          padding: '24px',
+          display: 'flex',
+          justifyContent: 'center',
           alignItems: 'center',
           overflow: 'auto',
           backgroundColor: 'transparent'
         }}>
           <div style={{
-            minWidth: '100%',
-            minHeight: '100%',
-            display: 'flex',
-            flexDirection: 'column',
             transform: `scale(${zoomLevel})`,
             transformOrigin: 'center center',
             transition: 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)',
@@ -186,6 +183,8 @@ export default function ChartExplainModal({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
+
