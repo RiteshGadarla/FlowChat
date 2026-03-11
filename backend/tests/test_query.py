@@ -220,7 +220,7 @@ def run_memory_test():
         print(f"❌ Message 2 failed: {e}")
 
 if __name__ == "__main__":
-    # run_complex_test()
+    run_complex_test()
     # run_prophet_test()
-    run_memory_test()
+    # run_memory_test()
     # run_non_time_series_prediction_test()
