@@ -115,8 +115,8 @@ async def analyze_dataset(query_result: dict) -> dict:
     """Analyzes a single dataset resulting from a query."""
     query_id = query_result.get("query_id", "unknown_query")
     
-    # We operate on the result_data payload
-    data = query_result.get("result_data", query_result.get("result_data_aggregated", []))
+    # We operate on the result_data_with_predictions if available, otherwise fallback
+    data = query_result.get("result_data_with_predictions", query_result.get("result_data", query_result.get("result_data_aggregated", [])))
     
     if not data:
         return {

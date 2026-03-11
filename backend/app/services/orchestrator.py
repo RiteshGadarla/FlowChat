@@ -77,10 +77,33 @@ async def run_conversational_bi_pipeline(user_query: str, database_name: str, ch
                 "error_message": res.get("error_message")
             })
 
+        # 2.5 Prophet Prediction
+        future_pred_config = intent_output.get("future_prediction") or {}
+        if future_pred_config.get("requested"):
+            periods = future_pred_config.get("periods", 30)
+            time_unit = future_pred_config.get("time_unit", "days")
+            logger.info(f"[{request_id}] Running Prophet prediction for {periods} {time_unit}...")
+            
+            for res in query_results:
+                data_payload = res.get("result_data") or []
+                if data_payload:
+                    preds = prophet_service.run_prediction(data_payload, periods, time_unit)
+                    if preds:
+                        # Store in query results so visualization and data analyst can use it
+                        res["result_data_with_predictions"] = data_payload + preds
+                        res["future_predictions_isolated"] = preds
+
         # 3. Data Analyst Agent
         logger.info(f"[{request_id}] Triggering Data Analyst Agent to process {len(query_results)} result sets...")
         analysis_results = await process_analyses(query_results)
         
+        # Inject predictions back into analysis results for Summary Agent
+        query_map = {res["query_id"]: res for res in query_results}
+        for analysis in analysis_results:
+            q_id = analysis["query_id"]
+            if q_id in query_map and "future_predictions_isolated" in query_map[q_id]:
+                analysis["future_predictions"] = query_map[q_id]["future_predictions_isolated"]
+
         # Save AnalysisModel to DB
         for analysis in analysis_results:
             await insert_document("analyses", {
@@ -93,28 +116,7 @@ async def run_conversational_bi_pipeline(user_query: str, database_name: str, ch
         memory.last_query_results = query_results
         memory.last_analysis_results = analysis_results
 
-    # 3.5 Prophet Prediction
-    future_pred_config = intent_output.get("future_prediction") or {}
-    if future_pred_config.get("requested"):
-        periods = future_pred_config.get("periods", 30)
-        time_unit = future_pred_config.get("time_unit", "days")
-        logger.info(f"[{request_id}] Running Prophet prediction for {periods} {time_unit}...")
-        
-        query_map = {res["query_id"]: res for res in query_results}
-        
-        for analysis in analysis_results:
-            q_id = analysis["query_id"]
-            if q_id in query_map:
-                res = query_map[q_id]
-                data_payload = res.get("result_data") or []
-                if data_payload:
-                    preds = prophet_service.run_prediction(data_payload, periods, time_unit)
-                    if preds:
-                        # Add predictions to analysis for summary agent context
-                        analysis["future_predictions"] = preds
-                        
-                        # Store in query_map so visualization can use it
-                        res["result_data_with_predictions"] = data_payload + preds
+
 
     # 4. Summary Agent
     data_samples = {}

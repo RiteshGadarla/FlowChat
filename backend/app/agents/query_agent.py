@@ -47,7 +47,7 @@ async def process_queries(query_requests: list, database_name: str) -> list:
 
     8. Do not return unnecessary rows. Always restrict the dataset size when possible.
 
-    9. When the request contains a specific numeric limit, the SQL MUST include LIMIT.
+    9. When the request contains a specific numeric limit, the SQL MUST include LIMIT. Even if not mentioned add a LIMIT 250 to not overload the backend
     10. If the dataset description asks for a single best/worst entity
         (e.g., highest, lowest, maximum, minimum, best, worst, top performer),
         you MUST return only one result using LIMIT 1.
