@@ -14,7 +14,7 @@ import ChartExplainModal from "./ChartExplainModal";
 export default function ChartRenderer({ config, chartId }) {
   const [isExpanded, setIsExpanded] = useState(false);
 
-  const {
+  let {
     chartType,
     data,
     xKey,
@@ -25,6 +25,29 @@ export default function ChartRenderer({ config, chartId }) {
     explanation,
     insight
   } = config;
+
+  // Auto-reshape (unpivot) data if the LLM returns a single row with multiple numeric columns
+  // but recommends a category/value chart like a bar or pie chart.
+  if (
+    data &&
+    data.length === 1 &&
+    typeof data[0] === 'object' &&
+    (chartType === 'bar' || chartType === 'pie' || chartType === 'line' || chartType === 'area')
+  ) {
+    const row = data[0];
+    const targetX = xKey || nameKey || 'metric';
+    const targetY = yKey || 'value';
+    
+    // If the expected keys don't exist in the data row, we must unpivot it
+    if (!(targetX in row) && !(targetY in row)) {
+      data = Object.entries(row).map(([k, v]) => ({
+        [targetX]: k,
+        [targetY]: v
+      }));
+      xKey = targetX;
+      yKey = targetY;
+    }
+  }
 
   const renderChart = () => {
 
