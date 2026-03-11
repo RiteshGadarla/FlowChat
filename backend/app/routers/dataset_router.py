@@ -154,7 +154,26 @@ async def upload_dataset(
         
         # Clean column names in df
         original_columns = list(df.columns)
-        cleaned_columns = [clean_column_name(c) for c in original_columns]
+        cleaned_columns = []
+        seen_cols = set()
+        unnamed_count = 1
+        
+        for c in original_columns:
+            c_clean = clean_column_name(c)
+            if not c_clean:
+                c_clean = f"unnamed_col_{unnamed_count}"
+                unnamed_count += 1
+            
+            # Ensure column names are unique
+            base_clean = c_clean
+            dup_counter = 1
+            while c_clean in seen_cols:
+                c_clean = f"{base_clean}_{dup_counter}"
+                dup_counter += 1
+            
+            seen_cols.add(c_clean)
+            cleaned_columns.append(c_clean)
+            
         df.columns = cleaned_columns
         
         base_table_name = clean_column_name(name)

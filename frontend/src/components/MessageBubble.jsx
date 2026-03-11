@@ -119,7 +119,12 @@ export default function MessageBubble({ message, messageIndex }) {
         }}
       >
         <div style={{ marginBottom: message.charts && message.charts.length > 0 ? '16px' : '0' }}>
-          {message.content}
+          {message.content ? message.content.split(/(\*\*.*?\*\*)/g).map((part, i) => {
+            if (part.startsWith('**') && part.endsWith('**')) {
+              return <strong key={i} style={{ fontWeight: 700, color: '#ffffff' }}>{part.slice(2, -2)}</strong>;
+            }
+            return <span key={i}>{part}</span>;
+          }) : null}
         </div>
 
         {/* Render charts if any */}
