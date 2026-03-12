@@ -15,4 +15,4 @@ logging.basicConfig(
     ]
 )
 
-logger = logging.getLogger("conversational_bi")
+logger = logging.getLogger("flowchat")

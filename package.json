@@ -1,21 +1,34 @@
 {
-  "name": "flowchat-root",
+  "name": "flowchat",
   "version": "1.0.0",
-  "description": "FlowChat Root Runner",
+  "description": "FlowChat",
   "scripts": {
-    "install:ubuntu": "npm install && npm install --prefix frontend && (cd backend && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && docker-compose up -d)",
-    "install:windows": "npm install && npm install --prefix frontend && cd backend && python -m venv .venv && .venv\\Scripts\\pip install -r requirements.txt && docker-compose up -d",
-    "seed:user:ubuntu": "bash -c 'cd backend && source .venv/bin/activate && export PYTHONPATH=. && python seed/seed_test_user.py'",
-    "seed:user:windows": "cmd /c \"cd backend && .venv\\Scripts\\activate && set PYTHONPATH=. && python seed\\seed_test_user.py\"",
-    "seed:amazon:ubuntu": "bash -c 'cd backend && source .venv/bin/activate && export PYTHONPATH=. && python seed/seed.py'",
-    "seed:amazon:windows": "cmd /c \"cd backend && .venv\\Scripts\\activate && set PYTHONPATH=. && python seed\\seed.py\"",
-    "seed:all:ubuntu": "bash -c 'cd backend && source .venv/bin/activate && export PYTHONPATH=. && python seed/seed_all.py'",
-    "seed:all:windows": "cmd /c \"cd backend && .venv\\Scripts\\activate && set PYTHONPATH=. && python seed\\seed_all.py\"",
+    "install:linux": "npm install && npm install --prefix frontend && (cd backend && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && docker compose up -d)",
+    "install:windows": "npm install && npm install --prefix frontend && cd backend && python -m venv .venv && .venv\\Scripts\\pip install -r requirements.txt && docker compose up -d",
+
+    "activate:linux": "bash -c 'cd backend && source .venv/bin/activate && exec $SHELL'",
+    "activate:windows": "cmd /k \"cd backend && .venv\\Scripts\\activate\"",
+
+    "seed:linux": "bash -c 'cd backend && source .venv/bin/activate && export PYTHONPATH=. && python seed.py'",
+    "seed:windows": "cmd /c \"cd backend && .venv\\Scripts\\activate && set PYTHONPATH=. && python seed.py\"",
+
     "dev:frontend": "cd frontend && npm run dev",
-    "dev:backend:ubuntu": "bash -c 'cd backend && source .venv/bin/activate && python run.py'",
-    "dev:backend:windows": "cmd /c \"cd backend && .venv\\Scripts\\activate && python run.py\"",
-    "dev": "concurrently \"npm run dev:backend:windows\" \"npm run dev:frontend\"",
-    "dev2": "concurrently \"npm run dev:backend:ubuntu\" \"npm run dev:frontend\""
+
+    "dev:backend:linux": "bash -c 'cd backend && source .venv/bin/activate && python run.py --env development'",
+    "dev:backend:windows": "cmd /c \"cd backend && .venv\\Scripts\\activate && python run.py --env development\"",
+
+    "dev:linux": "concurrently \"npm run dev:backend:linux\" \"npm run dev:frontend\"",
+    "dev:windows": "concurrently \"npm run dev:backend:windows\" \"npm run dev:frontend\"",
+
+    "build": "cd frontend && npm run build",
+
+    "run:frontend": "cd frontend && npm run preview",
+
+    "run:backend:linux": "bash -c 'cd backend && source .venv/bin/activate && python run.py --env production'",
+    "run:backend:windows": "cmd /c \"cd backend && .venv\\Scripts\\activate && python run.py --env production\"",
+
+    "server:linux": "concurrently \"npm run run:backend:linux\" \"npm run run:frontend\"",
+    "server:windows": "concurrently \"npm run run:backend:windows\" \"npm run run:frontend\""
   },
   "devDependencies": {
     "concurrently": "^8.2.2"

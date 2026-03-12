@@ -22,7 +22,7 @@ function saveChatsToStorage(chats) {
 export function ChatProvider({ children }) {
   const [chatHistory, setChatHistory] = useState(() => loadChatsFromStorage());
   const [currentChat, setCurrentChat] = useState(null);
-  const [selectedDataset, setSelectedDataset] = useState('amazon_analytics');
+  const [selectedDataset, setSelectedDataset] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
 
   const createChat = useCallback(() => {
@@ -87,7 +87,7 @@ export function ChatProvider({ children }) {
       });
 
       const responseContent = res.data.response || 'No response received.';
-      
+
       const assistantMsg = {
         role: 'assistant',
         content: responseContent,

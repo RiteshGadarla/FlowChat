@@ -1,90 +1,158 @@
 # FlowChat
 
-FlowChat is a complete chat application built with a modern tech stack, featuring an AI-integrated backend and a responsive frontend.
+**FlowChat** is a conversational Business Intelligence (BI) platform that converts natural language queries into interactive data dashboards in real time. Users can simply ask questions about their data in plain English and instantly receive visual insights without writing SQL or using complex BI tools.
+
+Powered by an AI-driven backend and a responsive frontend, FlowChat interprets user intent, generates database queries, retrieves data, and automatically selects appropriate visualizations to build a dynamic dashboard.
+
+Designed for non-technical decision makers such as executives and business managers, FlowChat makes data exploration simple, enabling faster insights and more accessible business intelligence.
 
 ---
 
-## 🏗 Project Structure
-
-- **`/` (Root):** Scripts for managing and running both frontend and backend concurrently.
-- **`frontend/`:** React application built with Vite.
-- **`backend/`:** FastAPI server with PostgreSQL (via Docker) and Python-based AI integrations.
-
----
-
-## 🛠 Prerequisites
+# 🛠 Prerequisites
 
 Before starting, ensure you have the following installed:
-- [Node.js](https://nodejs.org/) (v16+)
-- [Python 3.10+](https://www.python.org/downloads/)
-- [Docker & Docker Compose](https://www.docker.com/products/docker-desktop)
-- [Git](https://git-scm.com/)
+
+* Node.js (v16+)
+* Python 3.10+
+* Docker & Docker Compose
+* Git
 
 ---
 
-## 🚀 Getting Started
+# 🚀 Getting Started
 
-### 1. Installation
+## 1. Installation
 
-We have provided automated scripts in the root `package.json` to handle dependency installation for both Windows and Linux (Ubuntu).
+Automated installation scripts are provided to set up both frontend and backend.
 
-#### **Windows (CMD/PowerShell)**
+### Windows
+
 ```bash
 npm run install:windows
 ```
 
-#### **Ubuntu / Linux (Bash)**
+### linux / Linux
+
 ```bash
-npm run install:ubuntu
+npm run install:linux
 ```
 
 These scripts will:
+
 1. Install root dependencies.
-2. Install frontend `node_modules`.
-3. Create a Python Virtual Environment (`.venv`) in `backend/` and install `requirements.txt`.
-4. Start the PostgreSQL database container.
-
-> [!IMPORTANT]
-> A [backend/.env.example](file:///home/ritesh/Desktop/flowChat/backend/.env.example) has been provided. Before running the backend, you must rename it to `.env` or create your own `.env` file in the `backend/` directory with your `GEMINI_API_KEY`.
+2. Install frontend dependencies.
+3. Create a Python virtual environment (`backend/.venv`).
+4. Install backend Python requirements.
+5. Start the PostgreSQL container using Docker.
 
 ---
 
-## 🚀 Running the Application
+## ⚠ Environment Setup
 
-You can run both the frontend and backend simultaneously using the following commands:
+Inside the backend folder there is an example environment file.
 
-#### **Windows**
-```bash
-npm run dev
+```
+backend/.env.example
 ```
 
-#### **Ubuntu**
+Create a new `.env` file based on it:
+
 ```bash
-npm run dev2
+cp backend/.env.example backend/.env
 ```
 
-- **Frontend:** [http://localhost:5173](http://localhost:5173)
-- **Backend API:** [http://localhost:8000](http://localhost:8000)
+Then add your API key:
+
+```
+GEMINI_API_KEY=your_key_here
+```
 
 ---
 
-## 💾 Database Seeding
+# 🧪 Activate Backend Virtual Environment (Optional)
 
-Seeding is now **not included** in the main installation script to let you choose what to seed.
+If you want to manually work inside the backend Python environment:
 
-#### **Seed Everything (User + Amazon Data)**
-- **Windows:** `npm run seed:all:windows`
-- **Ubuntu:** `npm run seed:all:ubuntu`
+### linux
 
-#### **Seed Only Test User**
-- **Windows:** `npm run seed:user:windows`
-- **Ubuntu:** `npm run seed:user:ubuntu`
+```bash
+npm run activate:linux
+```
 
-#### **Seed Only Amazon Data**
-- **Windows:** `npm run seed:amazon:windows`
-- **Ubuntu:** `npm run seed:amazon:ubuntu`
+### Windows
+
+```bash
+npm run activate:windows
+```
 
 ---
 
-## 📄 License
-MIT License. Feel free to use and modify.
+# 🚀 Running the Application (Development)
+
+Run both frontend and backend together.
+
+### linux
+
+```bash
+npm run dev:linux
+```
+
+### Windows
+
+```bash
+npm run dev:windows
+```
+
+Services:
+
+* **Frontend:** http://localhost:5173
+* **Backend API:** http://localhost:8000
+
+---
+
+# 🌱 Database Seeding
+
+Run the seed script to populate the database.
+
+### linux
+
+```bash
+npm run seed:linux
+```
+
+### Windows
+
+```bash
+npm run seed:windows
+```
+
+---
+
+# 📦 Production Build
+
+Build the frontend:
+
+```bash
+npm run build
+```
+
+---
+
+# ▶ Running Production Mode
+
+### linux
+
+```bash
+npm run run:linux
+```
+
+### Windows
+
+```bash
+npm run run:windows
+```
+
+This will start:
+
+* Backend FastAPI server
+* Frontend preview server

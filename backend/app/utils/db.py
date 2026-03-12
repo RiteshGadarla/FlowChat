@@ -15,7 +15,6 @@ async def execute_async_query(query: str, database_name: str, *args):
     password = os.getenv("POSTGRES_PASSWORD", "admin123")
     host = os.getenv("POSTGRES_HOST", "localhost")
     port = os.getenv("POSTGRES_PORT", "5432")
-    # All dynamically uploaded CSV datasets go automatically into the primary 'postgres' database
     database = os.getenv("POSTGRES_DB", "postgres")
 
     dsn = f"postgresql://{user}:{password}@{host}:{port}/{database}"
