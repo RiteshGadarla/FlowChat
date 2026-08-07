@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: frontend
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: frontend
+
+  template:
+    metadata:
+      labels:
+        app: frontend
+
+    spec:
+      containers:
+        - name: frontend
+
+          image: 142643433815.dkr.ecr.ap-south-1.amazonaws.com/frontend:v1
+          imagePullPolicy: Always
+
+          ports:
+            - name: frontend-port
+              containerPort: 80
+
+          startupProbe:
+            httpGet:
+              path: /
+              port: frontend-port
+            failureThreshold: 15
+            periodSeconds: 3
+
+          readinessProbe:
+            httpGet:
+              path: /
+              port: frontend-port
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet:
+              path: /
+              port: frontend-port
+            initialDelaySeconds: 15
+            periodSeconds: 20
