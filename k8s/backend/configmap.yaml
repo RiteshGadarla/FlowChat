@@ -7,6 +7,6 @@ metadata:
 data:
   POSTGRES_DB: postgres
   POSTGRES_HOST: postgres-service
-  POSTGRES_PORT: "5432"
-  DATABASE_URL: postgresql://admin:admin123@postgres-service:5432/postgres
-  MONGO_URL: mongodb://admin:admin123@mongodb-service:27017/conversational_bi?authSource=admin
+  POSTGRES_PORT:
+  DATABASE_URL: 
+  MONGO_URL:
