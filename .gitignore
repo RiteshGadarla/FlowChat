@@ -28,3 +28,6 @@ __pycache__/
 *.pyc
 
 .idea
+
+# Kubernetes secrets
+secret.yaml

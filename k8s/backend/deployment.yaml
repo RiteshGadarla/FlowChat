@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: backend
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: backend
+
+  template:
+    metadata:
+      labels:
+        app: backend
+
+    spec:
+      containers:
+        - name: backend
+
+          image: 142643433815.dkr.ecr.ap-south-1.amazonaws.com/backend:v1
+          imagePullPolicy: Always
+
+          ports:
+            - name: backend-port
+              containerPort: 8000
+
+          envFrom:
+            - configMapRef:
+                name: backend-configmap
+
+            - secretRef:
+                name: backend-secret
+
+          startupProbe:
+            httpGet:
+              path: /health
+              port: backend-port
+            periodSeconds: 5
+            failureThreshold: 20
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: backend-port
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: backend-port
+            initialDelaySeconds: 15
+            periodSeconds: 20
